@@ -11,19 +11,27 @@ interruption. Finish and you get a Knowledge Gap Card with a Feynman Score.
 
 ## How it works
 
-1. Pick a pre-loaded chapter (Atomic Habits, Deep Work, Sapiens, Thinking Fast
+1. Pick a pre-loaded chapter (Atomic Habits, Deep Work, Sapiens, Thinking, Fast
    and Slow) or paste your own notes. Pick who interrupts you: Curious
-   12-Year-Old, Skeptical Peer, or Book Club Host.
-2. The browser streams mic audio in ~2.5s chunks (MediaRecorder + lightweight
-   volume-based VAD) to **Saaras** speech-to-text, building a live transcript.
+   12-Year-Old (`nupur_en_kids`), Skeptical Peer (`dev_en_conversational`), or
+   Book Club Host (`aparna_en_companion`). Toggle **Pro** (expressive emotion
+   tags + HTTP streaming) or **Flash** (low-latency voice) in the header.
+2. The browser captures standalone 16 kHz mono WAV chunks (~2.5s each, silence
+   skipped via peak VAD) and sends them with chapter `keyterms` to **Saaras v4**
+   speech-to-text (`codemix` mode), building a live transcript.
 3. Every ~16 new words, or after a ~1s pause, the rolling transcript is scored
-   silently for Clarity / Accuracy / Completeness against the chapter reference.
-4. Silent pass (Clarity ≥ 0.45 and Accuracy ≥ 0.40): green pulse, mic stays
-   open, nobody interrupts. Below threshold: mic pauses, **Sarvam-105B**
-   generates a one-sentence interruption (max 15 words) in persona, **Bulbul**
-   speaks it aloud, then the mic reopens for your answer.
-5. Guardrails: 9s cooldown after each interruption, mic gated while Bulbul
-   speaks (no echo), and a manual "Finish thought" button as demo fallback.
+   silently by **Sarvam Prism** (`POST /v2/systemone`) for calibrated Clarity,
+   Accuracy, and Completeness probabilities against the chapter reference.
+4. Silent pass (`Clarity >= 0.45` and `Accuracy >= 0.40`): green pulse, no LLM
+   generation call, nobody interrupts. Below threshold: **Sarvam-105B
+   Conversations** generates a one-sentence interruption (max 15 words) tagged
+   with one of the 12 documented **Bulbul v4 Pro** emotion/sound tags (clean
+   prose in the UI, tagged text for Pro audio). **Bulbul v4 Pro** streams MP3
+   playback over `POST /api/tts/stream` (with REST `/api/tts` and automatic
+   `bulbul:v4-flash` fallback on `422`), then listening resumes.
+5. Guardrails: 9s cooldown after each interruption, mic buffer muted while
+   Bulbul speaks (no echo), 500-char tag-sanitized Pro cap, 90s SDK timeout,
+   and a manual "Finish thought" button as demo fallback.
 6. Finish → Knowledge Gap Card: Feynman Score 0–100, per-check score trend,
    and 2–3 missed or fuzzy concepts.
 
@@ -34,22 +42,17 @@ anywhere.
 
 | Product | Role | Endpoint / model |
 |---|---|---|
-| Saaras (core) | Streaming-chunk speech-to-text | `POST api.sarvam.ai/speech-to-text`, `saaras:v3` |
-| Sarvam-105B (core) | Silent scoring + persona interruptions + gap card | `POST api.sarvam.ai/v2/chat/completions`, `sarvam-105b-conversations` |
-| Bulbul (bonus) | Spoken barge-in playback | `POST api.sarvam.ai/text-to-speech`, `bulbul:v3` |
-
-**Honest note on Prism:** the brief names Sarvam Prism as the real-time
-decisions layer. Prism is not a publicly documented API at build time, so the
-scoring layer is implemented as structured probability scoring on
-Sarvam-105B with the brief's exact thresholds (Clarity 0.45 / Accuracy 0.40).
-The interface (`/api/check` → `{clarity, accuracy, completeness, interruption}`)
-is shaped so a real Prism endpoint can drop in without UI changes.
+| Saaras v4 | Chunked speech-to-text with `keyterms` | `POST api.sarvam.ai/speech-to-text`, `saaras:v4` (`codemix`) |
+| Sarvam Prism | Silent calibrated scoring | `POST api.sarvam.ai/v2/systemone`, `sarvam-prism` |
+| Sarvam-105B Conversations | Tagged persona interruptions (only on failure) + gap card | `POST api.sarvam.ai/v2/chat/completions`, `sarvam-105b-conversations` |
+| Bulbul v4 Pro | Expressive streamed barge-in playback (`sarvamai@1.1.27-alpha.1`) | `POST api.sarvam.ai/text-to-speech/stream` & `/text-to-speech`, `bulbul:v4-pro` |
+| Bulbul v4 Flash | Fast mode toggle & `422` fallback | Same TTS routes, `bulbul:v4-flash` |
 
 ## Run it
 
 ```bash
 npm install
-cp .env.example .env.local   # add your SARVAM_API_KEY from dashboard.sarvam.ai
+cp .env.example .env.local   # add your SARVAM_API_KEY from indus.sarvam.ai/key-management
 npm run dev                  # http://localhost:3000
 ```
 
@@ -59,19 +62,4 @@ instead of failing silently.
 
 ## Stack
 
-Next.js (App Router) + TypeScript + Tailwind CSS. All Sarvam calls go through
-Next API routes (`/api/stt`, `/api/check`, `/api/tts`, `/api/finish`) so the
-key never reaches the browser. No database, no auth; last score in
-localStorage; chapters are static JSON in `src/lib/books.ts` (original
-summaries, no book text).
-
-## 90-second demo
-
-1. Hook (10s): "Stop highlighting books you forget. Explain them aloud and get
-   interrupted the second your logic slips."
-2. Silent pass (20s): Curious 12-Year-Old, explain Atomic Habits clearly for
-   ~25 words — green pulse, no interruption.
-3. Barge-in (30s): drop heavy jargon mid-sentence — Clarity meter dips red,
-   mic mutes, Bulbul asks what that term means in everyday words.
-4. Payoff (30s): answer with a simple analogy, meter jumps green, hit Finish,
-   Knowledge Gap Card appears.
+Next.js 15 (App Router) · React 19 · Tailwind CSS v4 · TypeScript 5 · `sarvamai@1.1.27-alpha.1`
