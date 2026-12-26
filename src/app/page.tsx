@@ -1,269 +1,205 @@
-"use client";
-import { useEffect, useRef, useState } from "react";
-import { chapters, personas, type PersonaId } from "@/lib/books";
+/**
+ * [INPUT]: depends on chapters from @/lib/books; LandingHeader, LandingWorkbench, VoiceAuditionBand, ExclusionGatesVisual, LandingFooter, Icons
+ * [OUTPUT]: exports HomePage SSR landing page combining warm archival gallery surfaces with a crisp graphite interactive workbench
+ * [POS]: root route (/) in src/app introducing Boikawtha and routing visitors directly into /dashboard
+ * [PROTOCOL]: Update this header on change, then check GEMINI.md
+ */
+import Link from "next/link";
+import { chapters } from "@/lib/books";
+import { ExclusionGatesVisual } from "@/components/landing/ExclusionGatesVisual";
+import { LandingFooter } from "@/components/landing/LandingFooter";
+import { LandingHeader } from "@/components/landing/LandingHeader";
+import { LandingWorkbench } from "@/components/landing/LandingWorkbench";
+import { ModelLoopMindMap } from "@/components/landing/ModelLoopMindMap";
+import { VoiceAuditionBand } from "@/components/landing/VoiceAuditionBand";
+import { ArrowRightIcon } from "@/components/Icons";
 
-type Scores = { clarity: number; accuracy: number; completeness: number };
-type Turn = { at: number; scores: Scores; interrupted: boolean; reason: string };
-type Phase = "pick" | "live" | "done";
-
-export default function Home() {
-  const [chapterId, setChapterId] = useState(chapters[0].id);
-  const [personaId, setPersonaId] = useState<PersonaId>("kid");
-  const [custom, setCustom] = useState("");
-  const [phase, setPhase] = useState<Phase>("pick");
-  const [mode, setMode] = useState<"voice" | "text">("voice");
-  const [transcript, setTranscript] = useState("");
-  const [typed, setTyped] = useState("");
-  const [scores, setScores] = useState<Scores | null>(null);
-  const [turns, setTurns] = useState<Turn[]>([]);
-  const [status, setStatus] = useState("Pick a chapter, then explain it aloud.");
-  const [interruption, setInterruption] = useState("");
-  const [pulse, setPulse] = useState(0);
-  const [listening, setListening] = useState(false);
-  const [result, setResult] = useState<{ score: number; gaps: string[]; summary: string } | null>(null);
-  const [error, setError] = useState("");
-
-  const chapter = chapters.find(c => c.id === chapterId)!;
-  const persona = personas.find(p => p.id === personaId)!;
-  const reference = custom.trim() || chapter.reference;
-
-  const wordsSinceCheck = useRef(0);
-  const lastCheckAt = useRef(0);
-  const cooldownUntil = useRef(0);
-  const checking = useRef(false);
-  const speaking = useRef(false);
-  const transcriptRef = useRef("");
-  const streamRef = useRef<MediaStream | null>(null);
-  const recorderRef = useRef<MediaRecorder | null>(null);
-  const vadRef = useRef<number | null>(null);
-  const lastVoiceAt = useRef(0);
-
-  useEffect(() => { transcriptRef.current = transcript; }, [transcript]);
-  useEffect(() => () => stopMic(), []);
-
-  function appendWords(text: string) {
-    const clean = text.trim(); if (!clean) return;
-    setTranscript(prev => (prev ? prev + " " + clean : clean));
-    wordsSinceCheck.current += clean.split(/\s+/).length;
-    if (wordsSinceCheck.current >= 16) void runCheck();
-  }
-
-  async function runCheck(force = false) {
-    const now = Date.now();
-    if (checking.current || speaking.current) return;
-    if (!force && now < cooldownUntil.current) return;
-    if (!force && now - lastCheckAt.current < 2500) return;
-    const text = transcriptRef.current.trim();
-    if (text.split(/\s+/).length < 8) return;
-    checking.current = true; lastCheckAt.current = now; wordsSinceCheck.current = 0;
-    try {
-      const res = await fetch("/api/check", { method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ reference, transcript: text, personaPrompt: persona.prompt }) });
-      const data = await res.json();
-      if (!res.ok) { setError(data.message || "Scoring unavailable. Check SARVAM_API_KEY, or keep talking — your transcript is saved."); return; }
-      setError("");
-      const s: Scores = { clarity: data.clarity, accuracy: data.accuracy, completeness: data.completeness };
-      setScores(s);
-      const bad = s.clarity < 0.45 || s.accuracy < 0.40;
-      setTurns(t => [...t, { at: now, scores: s, interrupted: bad, reason: data.reason || "" }]);
-      if (!bad) { setStatus("Clear so far. Keep going."); setPulse(p => p + 1); return; }
-      const line = data.interruption || "Hold on — can you say that in everyday words?";
-      cooldownUntil.current = Date.now() + 9000;
-      setInterruption(line); setStatus(persona.name + " jumped in.");
-      await speak(line);
-    } catch { setError("Network hiccup during scoring. Keep going."); }
-    finally { checking.current = false; }
-  }
-
-  async function speak(line: string) {
-    speaking.current = true; pauseMic();
-    try {
-      const res = await fetch("/api/tts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: line }) });
-      const data = await res.json().catch(() => ({}));
-      if (data.audio) {
-        await new Promise<void>(resolve => {
-          const audio = new Audio(`data:audio/mp3;base64,${data.audio}`);
-          audio.onended = () => resolve(); audio.onerror = () => resolve();
-          audio.play().catch(() => resolve());
-        });
-      } else if ("speechSynthesis" in window) {
-        await new Promise<void>(resolve => { const u = new SpeechSynthesisUtterance(line); u.onend = () => resolve(); u.onerror = () => resolve(); speechSynthesis.speak(u); });
-      }
-    } finally { speaking.current = false; if (mode === "voice" && phase === "live") resumeMic(); }
-  }
-
-  function pauseMic() { try { if (recorderRef.current?.state === "recording") recorderRef.current.pause(); } catch {} }
-  function resumeMic() { try { if (recorderRef.current?.state === "paused") recorderRef.current.resume(); } catch {} }
-  function stopMic() {
-    try { recorderRef.current?.stop(); } catch {}
-    streamRef.current?.getTracks().forEach(t => t.stop());
-    if (vadRef.current) cancelAnimationFrame(vadRef.current);
-    setListening(false);
-  }
-
-  async function startVoice() {
-    setError("");
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      streamRef.current = stream;
-      const mime = MediaRecorder.isTypeSupported("audio/webm;codecs=opus") ? "audio/webm;codecs=opus" : "";
-      const rec = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
-      recorderRef.current = rec;
-      rec.ondataavailable = async e => {
-        if (!e.data.size || speaking.current) return;
-        const form = new FormData(); form.append("file", e.data);
-        try {
-          const res = await fetch("/api/stt", { method: "POST", body: form });
-          const data = await res.json();
-          if (res.ok && data.transcript) appendWords(data.transcript);
-          else if (!res.ok) setError(data.message || "Transcription unavailable — switch to Type mode to demo.");
-        } catch {}
-      };
-      rec.start(2500); // ~2.5s chunks to Saaras
-      setListening(true); setStatus("Listening. Explain the chapter in your own words.");
-      // Lightweight VAD: pause check on ~1s silence
-      const ctx = new AudioContext(); const src = ctx.createMediaStreamSource(stream);
-      const analyser = ctx.createAnalyser(); analyser.fftSize = 512; src.connect(analyser);
-      const buf = new Uint8Array(analyser.frequencyBinCount); lastVoiceAt.current = Date.now();
-      const tick = () => {
-        analyser.getByteTimeDomainData(buf);
-        const level = Math.max(...buf.map(v => Math.abs(v - 128))) / 128;
-        if (level > 0.06) lastVoiceAt.current = Date.now();
-        else if (Date.now() - lastVoiceAt.current > 1000 && wordsSinceCheck.current >= 6) { lastVoiceAt.current = Date.now(); void runCheck(); }
-        vadRef.current = requestAnimationFrame(tick);
-      }; tick();
-    } catch { setError("Mic blocked. Allow microphone access, or use Type mode."); setMode("text"); }
-  }
-
-  function start() {
-    setTranscript(""); setTurns([]); setScores(null); setResult(null); setInterruption(""); setError("");
-    wordsSinceCheck.current = 0; cooldownUntil.current = 0; setPhase("live");
-    if (mode === "voice") void startVoice(); else setStatus("Type your explanation. It gets checked as you go.");
-  }
-
-  async function finish() {
-    stopMic(); setPhase("done"); setStatus("Scoring your explanation…");
-    const res = await fetch("/api/finish", { method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ reference, transcript: transcriptRef.current, scores: turns.map(t => t.scores) }) }).catch(() => null);
-    const data = res ? await res.json().catch(() => null) : null;
-    const final = data || { score: 0, gaps: ["Could not score this session."], summary: "" };
-    setResult(final);
-    try { localStorage.setItem("boikawtha-last", JSON.stringify({ chapter: chapter.book, score: final.score, at: Date.now() })); } catch {}
-  }
-
-  const meter = (label: string, value: number | undefined, threshold: number) => (
-    <div>
-      <div className="flex justify-between text-[13px]"><span className="text-[#a1a1a6]">{label}</span>
-      <span className="tabular-nums">{value === undefined ? "—" : Math.round(value * 100) + "%"}</span></div>
-      <div className="mt-1.5 h-1.5 rounded-full bg-[#272729] overflow-hidden">
-        <div className="meter h-full rounded-full" style={{ width: `${(value ?? 0) * 100}%`, background: value === undefined ? "#48484a" : value >= threshold ? "#30d158" : "#ff453a" }} />
-      </div>
-    </div>
-  );
-
+export default function HomePage() {
   return (
-    <main className="mx-auto max-w-6xl px-5 py-8 md:py-12">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-4xl md:text-5xl font-semibold tracking-tight">Boikawtha</h1>
-          <p className="mt-2 text-[#a1a1a6] max-w-xl">Stop highlighting books you forget. Explain a chapter aloud — get interrupted the second your logic slips.</p>
-        </div>
-        <div className="flex rounded-full bg-[#1d1d1f] p-1" role="tablist" aria-label="Input mode">
-          {(["voice","text"] as const).map(m => (
-            <button key={m} onClick={() => setMode(m)} className={`px-4 py-1.5 rounded-full text-sm ${mode===m ? "bg-white text-black font-medium" : "text-[#a1a1a6]"}`}>{m === "voice" ? "Speak" : "Type"}</button>
-          ))}
-        </div>
-      </header>
+    <div className="landing-light relative min-h-svh">
+      <a href="#main-content" className="skip-link visually-hidden">
+        Skip to content
+      </a>
 
-      <div className="mt-10 grid gap-10 lg:grid-cols-[320px_1fr]">
-        <aside className="lg:sticky lg:top-8 self-start">
-          <h2 className="text-lg font-semibold">Chapter</h2>
-          <div className="mt-3 divide-y divide-[#333336]">
-            {chapters.map(c => (
-              <button key={c.id} onClick={() => setChapterId(c.id)} className="w-full text-left py-3.5 flex justify-between gap-3">
-                <span><span className={`block font-medium ${chapterId===c.id ? "text-white" : "text-[#a1a1a6]"}`}>{c.book}</span>
-                <span className="block text-sm text-[#a1a1a6] mt-0.5">{c.chapter}</span></span>
-                <span className="text-sm text-[#a1a1a6] tabular-nums">{c.minutes} min</span>
-              </button>
-            ))}
-          </div>
-          <label className="block mt-5 text-sm text-[#a1a1a6]">Or paste your own chapter notes
-            <textarea value={custom} onChange={e => setCustom(e.target.value)} rows={4} placeholder="Paste notes here — scoring uses these instead."
-              className="mt-2 w-full rounded-xl bg-[#1d1d1f] border border-[#333336] p-3 text-white placeholder:text-[#636366]" />
-          </label>
-          <h2 className="text-lg font-semibold mt-8">Who interrupts you</h2>
-          <div className="mt-3 space-y-2">
-            {personas.map(p => (
-              <button key={p.id} onClick={() => setPersonaId(p.id)} className={`w-full text-left rounded-xl px-4 py-3 ${personaId===p.id ? "bg-white text-black" : "bg-[#1d1d1f] text-white"}`}>
-                <span className="block font-medium">{p.name}</span>
-                <span className={`block text-sm ${personaId===p.id ? "text-black/60" : "text-[#a1a1a6]"}`}>{p.desc}</span>
-              </button>
-            ))}
-          </div>
-        </aside>
+      <LandingHeader />
 
-        <section>
-          <div className="rounded-3xl bg-[#1d1d1f] p-6 md:p-8">
-            <div className="flex items-center gap-4">
-              <div key={pulse} className={`h-14 w-14 shrink-0 rounded-full grid place-items-center ${listening ? "bg-[#30d158] pulsing" : "bg-[#272729]"}`} aria-hidden>
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={listening ? "#000" : "#f5f5f7"} strokeWidth="2" strokeLinecap="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 19v3"/></svg>
-              </div>
-              <div>
-                <p className="font-medium text-lg">{chapter.book} — {chapter.chapter}</p>
-                <p className="text-[#a1a1a6]" aria-live="polite">{status}</p>
-              </div>
-            </div>
+      <main className="relative z-10">
+        {/* Baseline-aligned editorial masthead + high-above-the-fold interactive workbench */}
+        <section className="bg-[#f7f6f2] px-3.5 pt-8 pb-16 sm:px-8 sm:pt-10 sm:pb-20">
+          <div className="mx-auto w-full max-w-[1220px]">
+            <div className="grid items-end gap-7 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,0.9fr)] lg:gap-12">
+              <h1
+                id="main-content"
+                tabIndex={-1}
+                className="font-display text-[clamp(2.55rem,4.8vw,4.3rem)] leading-[1.02] tracking-[-0.028em] text-[#141413]"
+              >
+                <span className="block">Read once.</span>
+                <span className="block">Explain it back aloud.</span>
+              </h1>
 
-            <div className="mt-7 grid gap-4 sm:grid-cols-3">
-              {meter("Clarity", scores?.clarity, 0.45)}
-              {meter("Accuracy", scores?.accuracy, 0.40)}
-              {meter("Completeness", scores?.completeness, 0.40)}
-            </div>
+              <div className="flex flex-col items-start gap-5 lg:pb-1.5">
+                <p className="max-w-[40ch] text-[1rem] leading-[1.58] text-[#52524c] sm:text-[1.0625rem]">
+                  Stop highlighting chapters you forget. Boikawtha stays quiet when your reasoning is clear and interrupts aloud the second it slips.
+                </p>
 
-            {interruption && <div className="rise mt-6 rounded-2xl bg-[#272729] px-5 py-4"><p className="text-sm text-[#a1a1a6]">{persona.name}</p><p className="mt-1 text-lg">“{interruption}”</p></div>}
-            {error && <p className="mt-5 text-[#ff9f0a] text-sm" role="alert">{error}</p>}
-
-            <div className="mt-6 min-h-28 rounded-2xl bg-black/40 border border-[#333336] p-5 leading-relaxed">
-              {transcript || <span className="text-[#636366]">Your explanation will appear here as you speak. Key ideas to cover: {chapter.keyIdeas.join(" · ")}</span>}
-            </div>
-
-            {mode === "text" && phase === "live" && (
-              <form className="mt-4 flex gap-2" onSubmit={e => { e.preventDefault(); appendWords(typed); setTyped(""); }}>
-                <input value={typed} onChange={e => setTyped(e.target.value)} placeholder="Type the next part of your explanation…" className="flex-1 rounded-full bg-[#272729] px-5 py-3 placeholder:text-[#636366]" />
-                <button className="rounded-full bg-white text-black font-medium px-5">Add</button>
-              </form>
-            )}
-
-            <div className="mt-7 flex flex-wrap gap-3">
-              {phase !== "live"
-                ? <button onClick={start} className="rounded-full bg-white text-black font-semibold px-7 py-3">Start explaining</button>
-                : <>
-                    <button onClick={() => void runCheck(true)} className="rounded-full bg-[#272729] px-6 py-3 font-medium">Finish thought</button>
-                    <button onClick={() => void finish()} className="rounded-full bg-white text-black font-semibold px-7 py-3">Finish</button>
-                  </>}
-            </div>
-          </div>
-
-          {phase === "done" && result && (
-            <div className="rise mt-6 rounded-3xl bg-[#1d1d1f] p-6 md:p-8">
-              <div className="flex items-end justify-between gap-4">
-                <div><h2 className="text-xl font-semibold">Knowledge Gap Card</h2><p className="text-[#a1a1a6] mt-1">{result.summary}</p></div>
-                <div className="text-right"><p className="text-5xl font-semibold tabular-nums">{result.score}</p><p className="text-sm text-[#a1a1a6]">Feynman score</p></div>
-              </div>
-              {turns.length > 0 && (
-                <div className="mt-6 flex items-end gap-1.5 h-20" aria-label="Score trend">
-                  {turns.map((t, i) => { const v = (t.scores.clarity + t.scores.accuracy + t.scores.completeness) / 3;
-                    return <div key={i} title={`Check ${i+1}: ${Math.round(v*100)}%`} className="flex-1 rounded-t" style={{ height: `${Math.max(8, v*100)}%`, background: t.interrupted ? "#ff453a" : "#30d158" }} />; })}
+                <div className="flex flex-wrap items-center gap-4">
+                  <Link
+                    href="/dashboard"
+                    className="lp-cta-primary group inline-flex min-h-12 items-center gap-2 rounded-full px-6 text-sm font-semibold"
+                  >
+                    <span>Open studio</span>
+                    <ArrowRightIcon
+                      size={15}
+                      className="motion-safe:transition-transform motion-safe:duration-150 group-hover:translate-x-0.5"
+                    />
+                  </Link>
+                  <a
+                    href="#workflow"
+                    className="inline-flex min-h-11 items-center text-sm font-semibold text-[#005bb5] hover:underline"
+                  >
+                    See the pipeline
+                  </a>
                 </div>
-              )}
-              <h3 className="mt-6 font-medium">Still fuzzy</h3>
-              <ul className="mt-2 space-y-1.5 text-[#e8e8ed]">{result.gaps.map((g, i) => <li key={i}>— {g}</li>)}</ul>
-              <button onClick={start} className="mt-7 rounded-full bg-white text-black font-semibold px-7 py-3">Explain it again</button>
+              </div>
             </div>
-          )}
-          <p className="mt-6 text-sm text-[#636366]">Saaras listens · Sarvam-105B scores and interrupts · Bulbul speaks. Boi (book) + Kawtha (words).</p>
+
+            <div className="mt-8 sm:mt-11">
+              <LandingWorkbench />
+            </div>
+          </div>
         </section>
-      </div>
-    </main>
+
+        {/* Workflow: interactive radial mind map around the core coaching loop */}
+        <section
+          id="workflow"
+          className="scroll-mt-24 border-t border-black/[0.07] bg-[#ffffff] px-5 py-20 sm:px-8 sm:py-24"
+        >
+          <div className="mx-auto max-w-[1220px] space-y-10">
+            <div className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr] lg:items-end">
+              <h2 className="font-display text-[clamp(2.15rem,4.2vw,3.35rem)] leading-[1.06] tracking-[-0.025em] text-[#141413]">
+                Four Sarvam models wired into one loop.
+              </h2>
+              <div className="flex flex-col items-start gap-3 lg:pb-1">
+                <p className="max-w-[44ch] text-[15px] leading-relaxed text-[#52524c] sm:text-base">
+                  Click any node in the mind map to inspect what it receives, its guardrail, and where it passes control next.
+                </p>
+                <Link
+                  href="/dashboard?view=studio"
+                  className="inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-[#005bb5] hover:underline"
+                >
+                  <span>Start a live session</span>
+                  <ArrowRightIcon size={14} />
+                </Link>
+              </div>
+            </div>
+
+            <ModelLoopMindMap />
+          </div>
+        </section>
+
+        {/* Live Bulbul v4 Pro voice audition section */}
+        <VoiceAuditionBand />
+
+        {/* Interactive scoring guardrails inside crisp graphite stage */}
+        <section id="rules" className="scroll-mt-24 bg-[#ffffff] px-3.5 py-20 sm:px-8 sm:py-24">
+          <div className="lp-stage mx-auto w-full max-w-[1220px] px-3 py-8 sm:px-8 sm:py-12 lg:px-10">
+            <div className="mx-auto mb-7 max-w-2xl text-center">
+              <h2 className="font-display text-[clamp(1.95rem,3.8vw,2.95rem)] leading-[1.08] tracking-[-0.024em] text-white">
+                Strict enough to catch drift. Calm enough to let you think.
+              </h2>
+              <p className="mx-auto mt-3 max-w-[54ch] text-sm leading-relaxed text-[#d4d4d8]">
+                Toggle the barge-in guardrails below to inspect how Clarity, Accuracy, cooldown, and echo muting work together.
+              </p>
+            </div>
+            <div className="lp-glass mx-auto max-w-[1040px]">
+              <ExclusionGatesVisual />
+            </div>
+          </div>
+        </section>
+
+        {/* Chapters launcher */}
+        <section
+          id="chapters"
+          className="scroll-mt-24 border-t border-black/[0.07] bg-[#f7f6f2] px-5 py-20 sm:px-8 sm:py-24"
+        >
+          <div className="mx-auto max-w-[1220px]">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <h2 className="font-display text-[clamp(2.15rem,4.1vw,3.2rem)] leading-[1.06] tracking-[-0.025em] text-[#141413]">
+                  Pick a chapter, or save your own notes.
+                </h2>
+                <p className="mt-3 max-w-[54ch] text-[15px] text-[#52524c] sm:text-base">
+                  Preloaded chapters ship with reference summaries and Saaras v4 keyterms. Custom notes live locally inside your dashboard.
+                </p>
+              </div>
+              <Link
+                href="/dashboard?view=chapters"
+                className="lp-cta-secondary inline-flex min-h-11 items-center rounded-full px-5 text-sm font-semibold"
+              >
+                Manage chapters
+              </Link>
+            </div>
+
+            <div className="mt-10 grid gap-4 md:grid-cols-2">
+              {chapters.map((chapter) => (
+                <Link
+                  key={chapter.id}
+                  href={`/dashboard?chapter=${chapter.id}&view=studio`}
+                  className="lp-tray group block transition-transform duration-150 hover:-translate-y-0.5"
+                >
+                  <div className="lp-inner flex h-full flex-col justify-between gap-3 p-6">
+                    <div className="flex items-start justify-between gap-4">
+                      <div>
+                        <p className="text-[18px] font-semibold text-[#141413] group-hover:text-[#005bb5]">
+                          {chapter.book}
+                        </p>
+                        <p className="mt-0.5 text-sm text-[#52524c]">
+                          {chapter.author}, {chapter.chapter}
+                        </p>
+                      </div>
+                      <span className="shrink-0 rounded-full bg-[#f1efe9] px-2.5 py-1 text-xs font-semibold tabular-nums text-[#52524c]">
+                        {chapter.minutes} min
+                      </span>
+                    </div>
+                    <p className="border-t border-black/[0.06] pt-3 text-xs text-[#61615a]">
+                      Keyterms: {chapter.keyIdeas.join(", ")}
+                    </p>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Quiet typographic closing CTA (zero cloned 3D artwork) */}
+        <section className="border-t border-black/[0.07] bg-[#ffffff] px-5 py-20 text-center sm:px-8 sm:py-24">
+          <div className="mx-auto max-w-2xl">
+            <h2 className="font-display text-[clamp(2.25rem,4.6vw,3.65rem)] leading-[1.05] tracking-[-0.028em] text-[#141413]">
+              Close the book. Test what actually stuck.
+            </h2>
+            <p className="mx-auto mt-4 max-w-[46ch] text-base text-[#52524c]">
+              Open the obsidian coaching studio to run a voice session or practice in Type mode right away.
+            </p>
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+              <Link
+                href="/dashboard"
+                className="lp-cta-primary inline-flex min-h-12 items-center gap-2 rounded-full px-6 text-sm font-semibold"
+              >
+                <span>Open studio</span>
+                <ArrowRightIcon size={15} />
+              </Link>
+              <a
+                href="#voices"
+                className="lp-cta-secondary inline-flex min-h-12 items-center rounded-full px-6 text-sm font-semibold"
+              >
+                Hear the coaches
+              </a>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <LandingFooter />
+    </div>
   );
 }
