@@ -92,6 +92,12 @@ export function DashboardClient({
   const keytermsRef = useRef<string[]>([]);
   const streamRef = useRef<MediaStream | null>(null);
   const wavRef = useRef<WavRecorderHandle | null>(null);
+  const sttQueueRef = useRef<Promise<void>>(Promise.resolve());
+  const detectedLangRef = useRef<string>("unknown");
+  const exchangeRef = useRef<Array<{ role: "coach" | "user"; text: string }>>([]);
+  const finishingRef = useRef(false);
+  const lastActivityAtRef = useRef(0);
+  const consecutiveStuckRef = useRef(0);
 
   useEffect(() => {
     const savedCustom = loadCustomChapters();
@@ -140,9 +146,24 @@ export function DashboardClient({
   function appendWords(text: string) {
     const clean = text.trim();
     if (!clean) return;
-    setTranscript((prev) => (prev ? `${prev} ${clean}` : clean));
+    lastActivityAtRef.current = Date.now();
+    consecutiveStuckRef.current = 0;
+    const nextTranscript = transcriptRef.current ? `${transcriptRef.current} ${clean}` : clean;
+    transcriptRef.current = nextTranscript;
+    setTranscript(nextTranscript);
+    if (exchangeRef.current.length > 0) {
+      const last = exchangeRef.current[exchangeRef.current.length - 1];
+      if (last.role === "user") {
+        last.text = `${last.text} ${clean}`.slice(-400);
+      } else {
+        exchangeRef.current.push({ role: "user", text: clean.slice(0, 400) });
+      }
+      if (exchangeRef.current.length > 8) {
+        exchangeRef.current = exchangeRef.current.slice(-8);
+      }
+    }
     wordsSinceCheck.current += clean.split(/\s+/).length;
-    if (wordsSinceCheck.current >= 16) void runCheck();
+    if (wordsSinceCheck.current >= 18) void runCheck();
   }
 
   async function runCheck(force = false) {
@@ -152,7 +173,8 @@ export function DashboardClient({
     if (!force && now - lastCheckAt.current < 2500) return;
 
     const text = transcriptRef.current.trim();
-    if (text.split(/\s+/).length < 8) {
+    const minWords = force ? 8 : 20;
+    if (text.split(/\s+/).filter(Boolean).length < minWords) {
       if (force) setError("Say or type at least 8 words before running a check.");
       return;
     }
@@ -171,6 +193,7 @@ export function DashboardClient({
           transcript: text,
           personaPrompt: persona.prompt,
           personaId: persona.id,
+          history: exchangeRef.current,
         }),
       });
       const data = await res.json();
@@ -201,6 +224,10 @@ export function DashboardClient({
           ? data.expressiveInterruption
           : cleanLine;
       cooldownUntil.current = Date.now() + 9000;
+      exchangeRef.current = [
+        ...exchangeRef.current,
+        { role: "coach" as const, text: String(cleanLine) },
+      ].slice(-8);
       setInterruption(cleanLine);
       setSpokenInterruption(taggedLine);
       setEmotion(typeof data.emotion === "string" ? data.emotion : "");
@@ -213,6 +240,77 @@ export function DashboardClient({
       setCheckingUi(false);
     }
   }
+
+  async function runStuckCheck() {
+    if (checking.current || speaking.current || phaseRef.current !== "live") return;
+    if (consecutiveStuckRef.current >= 2) return;
+
+    checking.current = true;
+    setCheckingUi(true);
+    consecutiveStuckRef.current += 1;
+    // Wait for any in-flight utterance transcription so the nudge reflects the exact words spoken.
+    await sttQueueRef.current;
+    if (phaseRef.current !== "live" || speaking.current) {
+      checking.current = false;
+      setCheckingUi(false);
+      return;
+    }
+
+    try {
+      const res = await fetch("/api/check", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          reference: chapter.reference,
+          transcript: transcriptRef.current.trim(),
+          personaPrompt: persona.prompt,
+          personaId: persona.id,
+          history: exchangeRef.current,
+          nudgeType: "stuck",
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.interruption) return;
+
+      const cleanLine = String(data.interruption);
+      const taggedLine =
+        ttsTierRef.current === "bulbul:v4-pro" && data.expressiveInterruption
+          ? String(data.expressiveInterruption)
+          : cleanLine;
+      cooldownUntil.current = Date.now() + 20000;
+      exchangeRef.current = [
+        ...exchangeRef.current,
+        { role: "coach" as const, text: cleanLine },
+      ].slice(-8);
+      setInterruption(cleanLine);
+      setSpokenInterruption(taggedLine);
+      setEmotion(typeof data.emotion === "string" ? data.emotion : "");
+      setStatus(`${persona.name} checked in to help you keep going.`);
+      await speak(taggedLine, cleanLine);
+    } catch {
+      // Stay quiet if a silence nudge fails transiently.
+    } finally {
+      lastActivityAtRef.current = Date.now();
+      checking.current = false;
+      setCheckingUi(false);
+    }
+  }
+
+  // Gentle automatic check-in when the learner pauses silently for ~6.5s (even after only 4-5 words).
+  useEffect(() => {
+    if (phase !== "live" || mode !== "voice") return;
+    const id = window.setInterval(() => {
+      const now = Date.now();
+      if (checking.current || speaking.current || phaseRef.current !== "live") return;
+      if (consecutiveStuckRef.current >= 2) return;
+      if (now < cooldownUntil.current) return;
+      if (now - lastActivityAtRef.current >= 6500) {
+        void runStuckCheck();
+      }
+    }, 1000);
+    return () => window.clearInterval(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase, mode, chapter.id, persona.id]);
 
   async function playBlobUrl(url: string): Promise<void> {
     await new Promise<void>((resolve) => {
@@ -349,6 +447,7 @@ export function DashboardClient({
       }
     } finally {
       speaking.current = false;
+      lastActivityAtRef.current = Date.now();
       if (phaseRef.current === "live" && modeRef.current === "voice") {
         setStatus("Your turn. Answer and keep explaining.");
       }
@@ -376,24 +475,37 @@ export function DashboardClient({
     setListening(false);
   }
 
-  async function sendAudioChunk(wavBlob: Blob) {
-    if (phaseRef.current !== "live" || speaking.current) return;
-    const form = new FormData();
-    form.append("file", wavBlob, "chunk.wav");
-    if (keytermsRef.current.length > 0) {
-      form.append("keyterms", JSON.stringify(keytermsRef.current));
-    }
-    try {
-      const res = await fetch("/api/stt", { method: "POST", body: form });
-      const data = await res.json();
-      if (res.ok && data.transcript) {
-        appendWords(data.transcript);
-      } else if (!res.ok) {
-        setError(data.message || "Transcription unavailable. Switch to Type mode to continue.");
+  function sendAudioChunk(wavBlob: Blob) {
+    if ((phaseRef.current !== "live" && !finishingRef.current) || speaking.current) return;
+    sttQueueRef.current = sttQueueRef.current.then(async () => {
+      if ((phaseRef.current !== "live" && !finishingRef.current) || speaking.current) return;
+      const form = new FormData();
+      form.append("file", wavBlob, "chunk.wav");
+      form.append("language_code", detectedLangRef.current);
+      if (keytermsRef.current.length > 0) {
+        form.append("keyterms", JSON.stringify(keytermsRef.current));
       }
-    } catch {
-      // Keep listening across transient network drops.
-    }
+      try {
+        const res = await fetch("/api/stt", { method: "POST", body: form });
+        const data = await res.json();
+        if (res.ok) {
+          if (
+            detectedLangRef.current === "unknown" &&
+            typeof data.language === "string" &&
+            data.language &&
+            typeof data.languageProbability === "number" &&
+            data.languageProbability >= 0.7
+          ) {
+            detectedLangRef.current = data.language;
+          }
+          if (data.transcript) appendWords(data.transcript);
+        } else {
+          setError(data.message || "Transcription unavailable. Switch to Type mode to continue.");
+        }
+      } catch {
+        setError("Network hiccup while transcribing your last phrase.");
+      }
+    });
   }
 
   async function startVoice() {
@@ -409,11 +521,17 @@ export function DashboardClient({
       wavRef.current = startWavChunkRecorder(stream, {
         isMuted: () => speaking.current || phaseRef.current !== "live",
         onChunk: (wavBlob) => {
-          void sendAudioChunk(wavBlob);
+          sendAudioChunk(wavBlob);
         },
-        onVoiceActivity: () => {},
+        onVoiceActivity: () => {
+          lastActivityAtRef.current = Date.now();
+          consecutiveStuckRef.current = 0;
+        },
         onSilenceAfterSpeech: () => {
-          if (wordsSinceCheck.current >= 6) void runCheck();
+          // Wait for the just-flushed phrase to finish transcribing before evaluating.
+          void sttQueueRef.current.then(() => {
+            if (wordsSinceCheck.current >= 10) void runCheck();
+          });
         },
       });
       setListening(true);
@@ -468,6 +586,12 @@ export function DashboardClient({
     setError("");
     wordsSinceCheck.current = 0;
     cooldownUntil.current = 0;
+    detectedLangRef.current = "unknown";
+    exchangeRef.current = [];
+    sttQueueRef.current = Promise.resolve();
+    finishingRef.current = false;
+    lastActivityAtRef.current = Date.now();
+    consecutiveStuckRef.current = 0;
     transcriptRef.current = "";
     phaseRef.current = "live";
     setPhase("live");
@@ -479,13 +603,19 @@ export function DashboardClient({
   }
 
   async function finishSession() {
+    finishingRef.current = true;
     stopMic();
+    setFinishing(true);
+    setStatus("Finishing transcription...");
+    await sttQueueRef.current;
+    finishingRef.current = false;
     phaseRef.current = "done";
     setPhase("done");
     setError("");
 
     const finalTranscript = transcriptRef.current.trim();
     if (!finalTranscript) {
+      setFinishing(false);
       setResult({
         score: 0,
         gaps: ["Explain at least a sentence before finishing to get a gap analysis."],
@@ -495,7 +625,6 @@ export function DashboardClient({
       return;
     }
 
-    setFinishing(true);
     setStatus("Scoring your explanation...");
     try {
       const res = await fetch("/api/finish", {

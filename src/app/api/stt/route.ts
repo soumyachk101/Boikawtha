@@ -55,13 +55,16 @@ export async function POST(req: Request) {
 
   const model = process.env.SARVAM_STT_MODEL?.trim() || DEFAULT_STT_MODEL;
   const mode = process.env.SARVAM_STT_MODE?.trim() || DEFAULT_STT_MODE;
+  const rawLang = form?.get("language_code");
+  const requestedLang =
+    typeof rawLang === "string" && rawLang.trim() ? rawLang.trim() : "unknown";
   const keyterms = sanitizeKeyterms(form?.get("keyterms") ?? null);
 
   const out = new FormData();
   out.append("file", file, inferFilename(file));
   out.append("model", model);
   out.append("mode", mode);
-  out.append("language_code", "unknown");
+  out.append("language_code", requestedLang);
   if (model === "saaras:v4" && keyterms.length > 0) {
     out.append("keyterms", JSON.stringify(keyterms));
   }

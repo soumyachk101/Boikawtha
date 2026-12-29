@@ -1,7 +1,7 @@
 /**
  * [INPUT]: depends on browser AudioContext/MediaStream APIs (client-only)
- * [OUTPUT]: exports encodeWav16kMono and startWavChunkRecorder for standalone 16kHz PCM WAV chunks with built-in peak VAD
- * [POS]: audio capture helper in src/lib consumed by src/app/page.tsx so every Saaras REST chunk carries a valid WAV header
+ * [OUTPUT]: exports encodeWav16kMono and startWavChunkRecorder for pause-aware 16kHz PCM WAV utterance chunks with pre-roll and RMS+peak VAD
+ * [POS]: audio capture helper in src/lib consumed by DashboardClient.tsx so Saaras receives whole phrases instead of mid-word slices
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
 
@@ -17,9 +17,12 @@ export type WavRecorderHandle = {
 };
 
 const TARGET_SAMPLE_RATE = 16000;
-const CHUNK_MS = 2500;
-const VOICE_PEAK_THRESHOLD = 0.035;
-const SILENCE_TRIGGER_MS = 1000;
+const PRE_ROLL_MS = 320;
+const SILENCE_FLUSH_MS = 900;
+const MAX_CHUNK_MS = 8000;
+const MIN_SPEECH_MS = 350;
+const VOICE_PEAK_THRESHOLD = 0.024;
+const VOICE_RMS_THRESHOLD = 0.007;
 
 function downsampleTo16k(input: Float32Array, sourceRate: number): Int16Array {
   if (sourceRate === TARGET_SAMPLE_RATE) {
@@ -49,6 +52,18 @@ function downsampleTo16k(input: Float32Array, sourceRate: number): Int16Array {
     out[i] = clamped < 0 ? clamped * 0x8000 : clamped * 0x7fff;
   }
   return out;
+}
+
+function mergeInt16(parts: Int16Array[]): Int16Array {
+  let len = 0;
+  for (const part of parts) len += part.length;
+  const merged = new Int16Array(len);
+  let offset = 0;
+  for (const part of parts) {
+    merged.set(part, offset);
+    offset += part.length;
+  }
+  return merged;
 }
 
 export function encodeWav16kMono(samples: Int16Array): Blob {
@@ -93,65 +108,102 @@ export function startWavChunkRecorder(
   const silence = ctx.createGain();
   silence.gain.value = 0;
 
-  let chunks: Int16Array[] = [];
-  let totalSamples = 0;
-  let chunkHasVoice = false;
-  let lastVoiceAt = Date.now();
-  let silenceNotified = true;
+  const preRollMaxSamples = Math.floor((TARGET_SAMPLE_RATE * PRE_ROLL_MS) / 1000);
+  const minSamples = Math.floor((TARGET_SAMPLE_RATE * MIN_SPEECH_MS) / 1000);
+  const maxSamples = Math.floor((TARGET_SAMPLE_RATE * MAX_CHUNK_MS) / 1000);
+
+  let preRoll: Int16Array[] = [];
+  let preRollSamples = 0;
+  let utterance: Int16Array[] = [];
+  let utteranceSamples = 0;
+  let inSpeech = false;
+  let lastVoiceAt = 0;
   let stopped = false;
 
-  const flush = () => {
-    if (!totalSamples) return;
-    const merged = new Int16Array(totalSamples);
-    let offset = 0;
-    for (const part of chunks) {
-      merged.set(part, offset);
-      offset += part.length;
-    }
-    const hadVoice = chunkHasVoice;
-    chunks = [];
-    totalSamples = 0;
-    chunkHasVoice = false;
+  const resetBuffers = () => {
+    preRoll = [];
+    preRollSamples = 0;
+    utterance = [];
+    utteranceSamples = 0;
+    inSpeech = false;
+  };
 
-    // Skip pure silence to save Saaras credits and avoid phantom transcripts.
-    if (hadVoice && merged.length >= TARGET_SAMPLE_RATE * 0.35) {
-      callbacks.onChunk(encodeWav16kMono(merged));
+  const pushPreRoll = (pcm: Int16Array) => {
+    preRoll.push(pcm);
+    preRollSamples += pcm.length;
+    while (preRollSamples > preRollMaxSamples && preRoll.length > 1) {
+      const removed = preRoll.shift();
+      if (removed) preRollSamples -= removed.length;
     }
+  };
+
+  const flushUtterance = (notifySilence: boolean) => {
+    if (!inSpeech || utteranceSamples < minSamples) {
+      utterance = [];
+      utteranceSamples = 0;
+      inSpeech = false;
+      return;
+    }
+    const merged = mergeInt16(utterance);
+    utterance = [];
+    utteranceSamples = 0;
+    inSpeech = false;
+    callbacks.onChunk(encodeWav16kMono(merged));
+    if (notifySilence) callbacks.onSilenceAfterSpeech();
   };
 
   processor.onaudioprocess = (event) => {
     if (stopped) return;
     if (callbacks.isMuted()) {
-      chunks = [];
-      totalSamples = 0;
-      chunkHasVoice = false;
+      resetBuffers();
       return;
     }
 
     const input = event.inputBuffer.getChannelData(0);
     let peak = 0;
+    let sumSq = 0;
     for (let i = 0; i < input.length; i++) {
-      const abs = Math.abs(input[i]);
+      const sample = input[i];
+      const abs = Math.abs(sample);
       if (abs > peak) peak = abs;
+      sumSq += sample * sample;
     }
-
-    const now = Date.now();
-    if (peak >= VOICE_PEAK_THRESHOLD) {
-      chunkHasVoice = true;
-      lastVoiceAt = now;
-      silenceNotified = false;
-      callbacks.onVoiceActivity();
-    } else if (!silenceNotified && now - lastVoiceAt >= SILENCE_TRIGGER_MS) {
-      silenceNotified = true;
-      callbacks.onSilenceAfterSpeech();
-    }
+    const rms = Math.sqrt(sumSq / Math.max(1, input.length));
+    const hasVoice = peak >= VOICE_PEAK_THRESHOLD || rms >= VOICE_RMS_THRESHOLD;
 
     const pcm = downsampleTo16k(input, ctx.sampleRate);
-    chunks.push(pcm);
-    totalSamples += pcm.length;
+    const now = Date.now();
 
-    if (totalSamples >= (TARGET_SAMPLE_RATE * CHUNK_MS) / 1000) {
-      flush();
+    if (hasVoice) {
+      if (!inSpeech) {
+        inSpeech = true;
+        utterance = [...preRoll];
+        utteranceSamples = preRollSamples;
+        preRoll = [];
+        preRollSamples = 0;
+      }
+      lastVoiceAt = now;
+      utterance.push(pcm);
+      utteranceSamples += pcm.length;
+      callbacks.onVoiceActivity();
+
+      // Safety cap for very long continuous explanations with no pause.
+      if (utteranceSamples >= maxSamples) {
+        flushUtterance(false);
+      }
+      return;
+    }
+
+    if (inSpeech) {
+      utterance.push(pcm);
+      utteranceSamples += pcm.length;
+      if (now - lastVoiceAt >= SILENCE_FLUSH_MS) {
+        flushUtterance(true);
+      } else if (utteranceSamples >= maxSamples) {
+        flushUtterance(false);
+      }
+    } else {
+      pushPreRoll(pcm);
     }
   };
 
@@ -164,7 +216,7 @@ export function startWavChunkRecorder(
     stop() {
       if (stopped) return;
       stopped = true;
-      flush();
+      flushUtterance(false);
       processor.onaudioprocess = null;
       try {
         source.disconnect();

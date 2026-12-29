@@ -52,14 +52,31 @@ function buildReason(clarity: number, accuracy: number, completeness: number): s
   return "Clear and accurate so far.";
 }
 
-function clampFifteenWords(text: string): string {
+function clampReplyWords(text: string, maxWords = 26): string {
   return text
     .replace(/^["'“”]+|["'“”]+$/g, "")
     .replace(/\s+/g, " ")
     .trim()
     .split(" ")
-    .slice(0, 15)
+    .slice(0, maxWords)
     .join(" ");
+}
+
+type ExchangeTurn = { role: "coach" | "user"; text: string };
+
+function sanitizeHistory(raw: unknown): ExchangeTurn[] {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .filter(
+      (item): item is ExchangeTurn =>
+        Boolean(item) &&
+        typeof item === "object" &&
+        ((item as ExchangeTurn).role === "coach" || (item as ExchangeTurn).role === "user") &&
+        typeof (item as ExchangeTurn).text === "string" &&
+        (item as ExchangeTurn).text.trim().length > 0,
+    )
+    .slice(-6)
+    .map((item) => ({ role: item.role, text: item.text.trim().slice(0, 400) }));
 }
 
 function defaultEmotionForPersona(personaId: string): string {
@@ -74,13 +91,20 @@ export async function POST(req: Request) {
     transcript?: unknown;
     personaPrompt?: unknown;
     personaId?: unknown;
+    history?: unknown;
+    nudgeType?: unknown;
   };
   const reference = typeof body.reference === "string" ? body.reference.trim() : "";
   const transcript = typeof body.transcript === "string" ? body.transcript.trim() : "";
   const personaPrompt = typeof body.personaPrompt === "string" ? body.personaPrompt.trim() : "";
   const personaId = typeof body.personaId === "string" ? body.personaId.trim() : "kid";
+  const isStuckNudge = body.nudgeType === "stuck";
+  const history = sanitizeHistory(body.history);
+  const historyText = history
+    .map((h) => `${h.role === "coach" ? "Coach asked" : "Learner replied"}: ${h.text}`)
+    .join("\n");
 
-  if (!transcript || !reference) {
+  if (!reference || (!isStuckNudge && !transcript)) {
     return NextResponse.json({ error: "transcript and reference required" }, { status: 400 });
   }
   if (!apiKey()) {
@@ -91,10 +115,47 @@ export async function POST(req: Request) {
   }
 
   try {
+    if (isStuckNudge) {
+      const line = await sarvamChat(
+        [
+          {
+            role: "system",
+            content: `${personaPrompt || "You are a warm, patient reading coach."} The learner paused and seems stuck after explaining only part of the chapter (possibly just a few words).
+Gently help them restart WITHOUT giving away the answer. Briefly echo what they just started saying (if they said anything), then ask ONE easy, concrete guiding question about the next idea in the reference so they can keep going naturally. Do NOT repeat a question from RECENT CONVERSATION.
+Start your reply with EXACTLY one emotion tag from <confused>, <happy>, <whisper>, <sad>, <fear>, <angry>, <shout> (prefer <happy> or <confused> for warmth). Optionally include [LAUGH] or [SIGH]. No quotes or other tags. 1-2 short spoken sentences, maximum 24 words total.`,
+          },
+          {
+            role: "user",
+            content: `REFERENCE:\n${reference.slice(0, 2000)}${
+              historyText ? `\n\nRECENT CONVERSATION:\n${historyText}` : ""
+            }\n\nWHAT THE LEARNER SAID SO FAR:\n${transcript ? transcript.slice(-1500) : "(They haven't started speaking yet.)"}`,
+          },
+        ],
+        { maxTokens: 90, temperature: 0.5 },
+      );
+
+      const strippedLine = clampReplyWords(stripProTags(line), 24);
+      const sanitizedTagged = sanitizeProText(line.replace(/^["'“”]+|["'“”]+$/g, ""));
+      const detected = extractLeadingEmotion(sanitizedTagged);
+      const emotion = detected || (personaId === "host" ? "happy" : "confused");
+      const expressiveInterruption = detected
+        ? sanitizeProText(sanitizedTagged.length <= 240 ? sanitizedTagged : `<${detected}>${strippedLine}`)
+        : sanitizeProText(`<${emotion}>${strippedLine}`);
+
+      return NextResponse.json({
+        reason: "Gentle check-in after a pause.",
+        interruption: strippedLine,
+        expressiveInterruption,
+        emotion,
+        source: "stuck-nudge",
+      });
+    }
+
     const prism = await sarvamPrism(
       {
         reference: reference.slice(0, 12000),
         explanation_so_far: transcript.slice(0, 12000),
+        ...(historyText ? { recent_exchange: historyText.slice(-1500) } : {}),
       },
       {
         clarity: {
@@ -140,18 +201,21 @@ export async function POST(req: Request) {
         [
           {
             role: "system",
-            content: `${personaPrompt || "You are a sharp, helpful reading coach."} Interrupt mid-sentence because ${issue}.
-Start your reply with EXACTLY one emotion tag from <confused>, <happy>, <angry>, <fear>, <sad>, <whisper>, <shout>. Optionally include one sound tag from [SIGH] or [LAUGH] at a natural pause. Use no other tags or quotes. Write ONLY one natural spoken sentence, maximum 15 words.`,
+            content: `${personaPrompt || "You are a warm, attentive reading coach."} The learner is explaining a chapter aloud and needs a nudge because ${issue}.
+First, show you actually heard them by briefly acknowledging one concrete thing they just said (using their idea, not generic praise). Then ask ONE natural follow-up question that gently helps them clarify or correct the fuzzy/wrong part. Do NOT repeat a question already asked in RECENT CONVERSATION.
+Start your reply with EXACTLY one emotion tag from <confused>, <happy>, <angry>, <fear>, <sad>, <whisper>, <shout>. Optionally include one sound tag from [SIGH] or [LAUGH] at a natural pause. Use no other tags or quotes. Keep it to 1-2 short spoken sentences, maximum 26 words total.`,
           },
           {
             role: "user",
-            content: `REFERENCE:\n${reference.slice(0, 2000)}\n\nEXPLANATION SO FAR:\n${transcript.slice(-1500)}`,
+            content: `REFERENCE:\n${reference.slice(0, 2000)}${
+              historyText ? `\n\nRECENT CONVERSATION:\n${historyText}` : ""
+            }\n\nLEARNER'S EXPLANATION SO FAR:\n${transcript.slice(-1800)}`,
           },
         ],
-        { maxTokens: 70, temperature: 0.5 },
+        { maxTokens: 95, temperature: 0.45 },
       );
 
-      const strippedLine = clampFifteenWords(stripProTags(line));
+      const strippedLine = clampReplyWords(stripProTags(line));
       const sanitizedTagged = sanitizeProText(line.replace(/^["'“”]+|["'“”]+$/g, ""));
       const detected = extractLeadingEmotion(sanitizedTagged);
 
