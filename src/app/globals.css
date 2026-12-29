@@ -303,6 +303,35 @@ dialog.app-dialog::backdrop {
   overscroll-behavior: contain;
 }
 
+/* Scoped warm-paper stage for the Studio middle reading column (#F8F5ED + #CCD6F1 + #3B4888) */
+.studio-paper {
+  color-scheme: light;
+  --color-canvas: #f8f5ed;
+  --color-surface: #e5eaf7;
+  --color-surface-hover: #ccd6f1;
+  --color-surface-active: #bcc9ec;
+  --color-border: rgb(59 72 136 / 0.16);
+  --color-border-strong: rgb(59 72 136 / 0.28);
+  --color-text: #3b4888;
+  --color-text-secondary: #505b8f;
+  --color-text-tertiary: #616b9c;
+  --color-accent: #3b4888;
+  --color-accent-fill: #3b4888;
+  --color-accent-fill-hover: #2f3b70;
+  --color-accent-ink: #f8f5ed;
+  --color-pass: #156d2c;
+  --color-pass-surface: #e5f3e9;
+  --color-pass-border: rgb(21 109 44 / 0.3);
+  --color-fail: #b42318;
+  --color-fail-surface: #fceeed;
+  --color-fail-border: rgb(180 35 24 / 0.28);
+  --color-scrollbar-track: #f8f5ed;
+  --color-scrollbar-thumb: rgb(59 72 136 / 0.32);
+  background-color: var(--color-canvas);
+  color: var(--color-text);
+  scrollbar-color: var(--color-scrollbar-thumb) var(--color-scrollbar-track);
+}
+
 /* Landing page scoped light system */
 .landing-light {
   color-scheme: light;

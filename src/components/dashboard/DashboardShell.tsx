@@ -168,48 +168,96 @@ export function DashboardShell({
 
       {/* Main pane: top bar + independent scrolling canvas */}
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
-        <header
-          className="flex min-h-[56px] shrink-0 flex-wrap items-center justify-between gap-3 px-4 py-2 sm:px-6"
-          style={{
-            backgroundColor: "var(--color-bar-bg)",
-            borderBottom: "1px solid var(--color-border)",
-          }}
-        >
-          <div className="flex min-w-0 items-center gap-2">
-            <Link
-              href="/"
-              aria-label="Boikawtha landing page"
-              className="inline-flex size-9 shrink-0 items-center justify-center lg:hidden"
+        {view === "studio" ? (
+          <header className="flex min-h-[56px] shrink-0 items-stretch lg:grid lg:grid-cols-[minmax(0,1fr)_316px]">
+            <div
+              className="studio-paper flex min-w-0 flex-1 items-center gap-2 px-4 py-2 sm:px-9"
+              style={{ borderBottom: "1px solid var(--color-border)" }}
             >
-              <BoikawthaMark size={22} />
-            </Link>
-            <div className="flex min-w-0 items-center gap-1.5 text-[13px]">
-              <span className="font-semibold" style={{ color: "var(--color-text)" }}>
-                {NAV_ITEMS.find((i) => i.id === view)?.label}
-              </span>
-              {breadcrumbDetail && (
-                <>
-                  <ChevronRightIcon size={13} className="shrink-0 opacity-50" />
-                  <span className="truncate" style={{ color: "var(--color-text-secondary)" }}>
-                    {breadcrumbDetail}
-                  </span>
-                </>
-              )}
+              <Link
+                href="/"
+                aria-label="Boikawtha landing page"
+                className="inline-flex size-9 shrink-0 items-center justify-center lg:hidden"
+              >
+                <BoikawthaMark size={22} />
+              </Link>
+              <div className="flex min-w-0 items-center gap-1.5 text-[13px]">
+                <span className="font-semibold" style={{ color: "var(--color-text)" }}>
+                  {NAV_ITEMS.find((i) => i.id === view)?.label}
+                </span>
+                {breadcrumbDetail && (
+                  <>
+                    <ChevronRightIcon size={13} className="shrink-0 opacity-60" />
+                    <span className="truncate" style={{ color: "var(--color-text-secondary)" }}>
+                      {breadcrumbDetail}
+                    </span>
+                  </>
+                )}
+              </div>
             </div>
-          </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            {headerActions}
-            <button
-              type="button"
-              onClick={onAddNotes}
-              className="btn-secondary min-h-8 px-3 text-[12px]"
+            <div
+              className="flex shrink-0 items-center justify-end gap-2 px-4 py-2 sm:px-5 lg:border-l lg:border-[var(--color-border)]"
+              style={{
+                backgroundColor: "var(--color-rail)",
+                borderBottom: "1px solid var(--color-border)",
+              }}
             >
-              <PlusIcon size={13} />
-              <span>Notes</span>
-            </button>
-          </div>
-        </header>
+              {headerActions}
+              <button
+                type="button"
+                onClick={onAddNotes}
+                className="btn-secondary min-h-8 px-3 text-[12px]"
+              >
+                <PlusIcon size={13} />
+                <span>Notes</span>
+              </button>
+            </div>
+          </header>
+        ) : (
+          <header
+            className="flex min-h-[56px] shrink-0 flex-wrap items-center justify-between gap-3 px-4 py-2 sm:px-6"
+            style={{
+              backgroundColor: "var(--color-bar-bg)",
+              borderBottom: "1px solid var(--color-border)",
+            }}
+          >
+            <div className="flex min-w-0 items-center gap-2">
+              <Link
+                href="/"
+                aria-label="Boikawtha landing page"
+                className="inline-flex size-9 shrink-0 items-center justify-center lg:hidden"
+              >
+                <BoikawthaMark size={22} />
+              </Link>
+              <div className="flex min-w-0 items-center gap-1.5 text-[13px]">
+                <span className="font-semibold" style={{ color: "var(--color-text)" }}>
+                  {NAV_ITEMS.find((i) => i.id === view)?.label}
+                </span>
+                {breadcrumbDetail && (
+                  <>
+                    <ChevronRightIcon size={13} className="shrink-0 opacity-50" />
+                    <span className="truncate" style={{ color: "var(--color-text-secondary)" }}>
+                      {breadcrumbDetail}
+                    </span>
+                  </>
+                )}
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              {headerActions}
+              <button
+                type="button"
+                onClick={onAddNotes}
+                className="btn-secondary min-h-8 px-3 text-[12px]"
+              >
+                <PlusIcon size={13} />
+                <span>Notes</span>
+              </button>
+            </div>
+          </header>
+        )}
 
         <div className="flex min-h-0 flex-1 flex-col overflow-hidden pb-[60px] lg:pb-0">
           {children}

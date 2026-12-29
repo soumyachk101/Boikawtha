@@ -606,83 +606,6 @@ export function DashboardClient({
     );
   };
 
-  const studioHeaderControls =
-    view === "studio" ? (
-      <div className="flex items-center gap-2">
-        <div
-          role="tablist"
-          aria-label="Voice engine"
-          className="inline-flex rounded-[7px] p-0.5"
-          style={{
-            backgroundColor: "var(--color-surface)",
-            border: "1px solid var(--color-border)",
-          }}
-        >
-          {([
-            { id: "bulbul:v4-pro", label: "Pro" },
-            { id: "bulbul:v4-flash", label: "Flash" },
-          ] as const).map((tier) => {
-            const active = ttsTier === tier.id;
-            return (
-              <button
-                key={tier.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => setTtsTier(tier.id)}
-                className="min-h-7 rounded-[5px] px-2.5 text-[12px] font-medium whitespace-nowrap"
-                style={{
-                  backgroundColor: active ? "var(--color-surface-active)" : "transparent",
-                  color: active ? "var(--color-text)" : "var(--color-text-secondary)",
-                }}
-              >
-                {tier.label}
-              </button>
-            );
-          })}
-        </div>
-
-        <div
-          role="tablist"
-          aria-label="Input mode"
-          className="inline-flex rounded-[7px] p-0.5"
-          style={{
-            backgroundColor: "var(--color-surface)",
-            border: "1px solid var(--color-border)",
-          }}
-        >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={mode === "voice"}
-            onClick={() => handleModeChange("voice")}
-            className="inline-flex min-h-7 items-center gap-1 rounded-[5px] px-2.5 text-[12px] font-medium whitespace-nowrap"
-            style={{
-              backgroundColor: mode === "voice" ? "var(--color-white-surface)" : "transparent",
-              color: mode === "voice" ? "var(--color-ink-inverse)" : "var(--color-text-secondary)",
-            }}
-          >
-            <MicIcon size={12} />
-            <span>Speak</span>
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={mode === "text"}
-            onClick={() => handleModeChange("text")}
-            className="inline-flex min-h-7 items-center gap-1 rounded-[5px] px-2.5 text-[12px] font-medium whitespace-nowrap"
-            style={{
-              backgroundColor: mode === "text" ? "var(--color-white-surface)" : "transparent",
-              color: mode === "text" ? "var(--color-ink-inverse)" : "var(--color-text-secondary)",
-            }}
-          >
-            <KeyboardIcon size={12} />
-            <span>Type</span>
-          </button>
-        </div>
-      </div>
-    ) : null;
-
   return (
     <>
       <DashboardShell
@@ -695,7 +618,7 @@ export function DashboardClient({
           avgScore,
         }}
         breadcrumbDetail={view === "studio" ? chapter.book : undefined}
-        headerActions={studioHeaderControls}
+        headerActions={null}
         onAddNotes={() => {
           setEditingChapter(null);
           setNotesDialogOpen(true);
@@ -740,7 +663,7 @@ export function DashboardClient({
           /* Open full-bleed asymmetric 2-pane studio separated by one hairline (single scroll on tablet/mobile, dual scroll on desktop) */
           <div className="min-h-0 flex-1 overflow-y-auto lg:grid lg:grid-cols-[minmax(0,1fr)_316px] lg:overflow-hidden">
             {/* Left primary stage: calm reading-room transcript canvas */}
-            <div className="flex flex-col px-5 py-7 sm:px-9 sm:py-9 lg:overflow-y-auto">
+            <div className="studio-paper flex flex-col px-5 py-7 sm:px-9 sm:py-9 lg:overflow-y-auto">
               <div className="mx-auto flex w-full max-w-[68ch] flex-1 flex-col">
                 <div className="flex flex-wrap items-start justify-between gap-4 pb-6" style={{ borderBottom: "1px solid var(--color-border)" }}>
                   <div className="min-w-0">
@@ -1067,26 +990,101 @@ export function DashboardClient({
                 </div>
               </section>
 
-              <section className="pt-6" style={{ borderTop: "1px solid var(--color-border)" }}>
-                <details open>
-                  <summary className="text-[13px] font-semibold" style={{ color: "var(--color-text)" }}>
-                    Chapter reference
-                  </summary>
-                  <p className="mt-3 text-[13px] leading-relaxed" style={{ color: "var(--color-text-secondary)" }}>
-                    {chapter.reference}
+              <section className="space-y-4 pt-6" style={{ borderTop: "1px solid var(--color-border)" }}>
+                <h2 className="text-[13px] font-semibold" style={{ color: "var(--color-text)" }}>
+                  Session controls
+                </h2>
+
+                <div className="space-y-2">
+                  <p className="text-[12px]" style={{ color: "var(--color-text-tertiary)" }}>
+                    Voice engine
                   </p>
-                  <p className="mt-3 text-[12px]" style={{ color: "var(--color-text-tertiary)" }}>
-                    Keyterms: {keyterms.join(", ")}
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => setView("chapters")}
-                    className="mt-3 text-[12px] font-medium hover:underline"
-                    style={{ color: "var(--color-accent)" }}
+                  <div
+                    role="tablist"
+                    aria-label="Voice engine"
+                    className="grid grid-cols-2 rounded-[7px] p-0.5"
+                    style={{
+                      backgroundColor: "var(--color-surface)",
+                      border: "1px solid var(--color-border)",
+                    }}
                   >
-                    Switch chapter
-                  </button>
-                </details>
+                    {([
+                      { id: "bulbul:v4-pro", label: "Pro" },
+                      { id: "bulbul:v4-flash", label: "Flash" },
+                    ] as const).map((tier) => {
+                      const active = ttsTier === tier.id;
+                      return (
+                        <button
+                          key={tier.id}
+                          type="button"
+                          role="tab"
+                          aria-selected={active}
+                          onClick={() => setTtsTier(tier.id)}
+                          className="min-h-8 rounded-[5px] px-2.5 text-[12px] font-medium whitespace-nowrap"
+                          style={{
+                            backgroundColor: active ? "var(--color-surface-active)" : "transparent",
+                            color: active ? "var(--color-text)" : "var(--color-text-secondary)",
+                          }}
+                        >
+                          {tier.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <p className="text-[12px]" style={{ color: "var(--color-text-tertiary)" }}>
+                    Input mode
+                  </p>
+                  <div
+                    role="tablist"
+                    aria-label="Input mode"
+                    className="grid grid-cols-2 rounded-[7px] p-0.5"
+                    style={{
+                      backgroundColor: "var(--color-surface)",
+                      border: "1px solid var(--color-border)",
+                    }}
+                  >
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={mode === "voice"}
+                      onClick={() => handleModeChange("voice")}
+                      className="inline-flex min-h-8 items-center justify-center gap-1.5 rounded-[5px] px-2.5 text-[12px] font-medium whitespace-nowrap"
+                      style={{
+                        backgroundColor: mode === "voice" ? "var(--color-white-surface)" : "transparent",
+                        color: mode === "voice" ? "var(--color-ink-inverse)" : "var(--color-text-secondary)",
+                      }}
+                    >
+                      <MicIcon size={12} />
+                      <span>Speak</span>
+                    </button>
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={mode === "text"}
+                      onClick={() => handleModeChange("text")}
+                      className="inline-flex min-h-8 items-center justify-center gap-1.5 rounded-[5px] px-2.5 text-[12px] font-medium whitespace-nowrap"
+                      style={{
+                        backgroundColor: mode === "text" ? "var(--color-white-surface)" : "transparent",
+                        color: mode === "text" ? "var(--color-ink-inverse)" : "var(--color-text-secondary)",
+                      }}
+                    >
+                      <KeyboardIcon size={12} />
+                      <span>Type</span>
+                    </button>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setView("chapters")}
+                  className="text-[12px] font-medium hover:underline"
+                  style={{ color: "var(--color-accent)" }}
+                >
+                  Switch chapter
+                </button>
               </section>
             </aside>
           </div>
