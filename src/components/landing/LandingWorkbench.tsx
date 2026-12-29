@@ -201,7 +201,7 @@ export function LandingWorkbench() {
                   role="tab"
                   aria-selected={active}
                   onClick={() => setActiveTab(t.id)}
-                  className={`min-h-9 rounded-lg px-3 text-xs font-semibold ${
+                  className={`min-h-9 rounded-full px-3.5 text-xs font-semibold ${
                     active
                       ? "bg-[#3B4888] text-[#F8F5ED]"
                       : "bg-[#fcfaf5] text-[#505B8F] ring-1 ring-[#3B4888]/14"
@@ -229,7 +229,7 @@ export function LandingWorkbench() {
                     role="tab"
                     aria-selected={active}
                     onClick={() => setActiveTab(t.id)}
-                    className={`flex min-h-10 w-full items-center gap-2.5 rounded-xl px-3 text-left text-[13px] font-medium transition-colors ${
+                    className={`flex min-h-10 w-full items-center gap-2.5 rounded-full px-3.5 text-left text-[13px] font-medium transition-colors ${
                       active
                         ? "bg-[#fcfaf5] font-semibold text-[#3B4888] shadow-[0_1px_3px_rgb(59_72_136_/_0.12)] ring-1 ring-[#3B4888]/14"
                         : "text-[#505B8F] hover:bg-[#CCD6F1]/40 hover:text-[#3B4888]"

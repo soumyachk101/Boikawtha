@@ -10,6 +10,7 @@ import { DotMorphVisual } from "@/components/landing/DotMorphVisual";
 import { ExclusionGatesVisual } from "@/components/landing/ExclusionGatesVisual";
 import { LandingFooter } from "@/components/landing/LandingFooter";
 import { LandingHeader } from "@/components/landing/LandingHeader";
+import { MagneticButton } from "@/components/landing/MagneticButton";
 import { ModelLoopMindMap } from "@/components/landing/ModelLoopMindMap";
 import { VoiceAuditionBand } from "@/components/landing/VoiceAuditionBand";
 import { ArrowRightIcon } from "@/components/Icons";
@@ -46,16 +47,18 @@ export default function HomePage() {
               </p>
 
               <div className="mt-8 flex flex-wrap items-center gap-4">
-                <Link
-                  href="/dashboard"
-                  className="lp-cta-primary group inline-flex min-h-12 items-center gap-2 rounded-full px-6 text-sm font-semibold"
-                >
-                  <span>Open studio</span>
-                  <ArrowRightIcon
-                    size={15}
-                    className="motion-safe:transition-transform motion-safe:duration-150 group-hover:translate-x-0.5"
-                  />
-                </Link>
+                <MagneticButton>
+                  <Link
+                    href="/dashboard"
+                    className="lp-cta-primary group inline-flex min-h-12 items-center gap-2 rounded-full px-6 text-sm font-semibold"
+                  >
+                    <span>Open studio</span>
+                    <ArrowRightIcon
+                      size={15}
+                      className="motion-safe:transition-transform motion-safe:duration-150 group-hover:translate-x-0.5"
+                    />
+                  </Link>
+                </MagneticButton>
                 <a
                   href="#workflow"
                   className="inline-flex min-h-11 items-center text-sm font-semibold text-[#3B4888] hover:underline"

@@ -59,6 +59,8 @@ export function DashboardClient({
   const [personaId, setPersonaId] = useState<PersonaId>("kid");
   const [mode, setMode] = useState<"voice" | "text">("voice");
   const [ttsTier, setTtsTier] = useState<"bulbul:v4-pro" | "bulbul:v4-flash">("bulbul:v4-pro");
+  const [tierToggleTick, setTierToggleTick] = useState(0);
+  const [modeToggleTick, setModeToggleTick] = useState(0);
   const [phase, setPhase] = useState<Phase>("pick");
   const [transcript, setTranscript] = useState("");
   const [typed, setTyped] = useState("");
@@ -424,6 +426,7 @@ export function DashboardClient({
   }
 
   function handleModeChange(next: "voice" | "text") {
+    if (next !== modeRef.current) setModeToggleTick((t) => t + 1);
     modeRef.current = next;
     setMode(next);
     if (phaseRef.current !== "live") return;
@@ -968,7 +971,7 @@ export function DashboardClient({
                         role="radio"
                         aria-checked={selected}
                         onClick={() => setPersonaId(p.id)}
-                        className="pressable flex w-full flex-col gap-0.5 rounded-[7px] px-2.5 py-2.5 text-left"
+                        className="pressable flex w-full flex-col gap-0.5 rounded-full px-4 py-2.5 text-left"
                         style={{
                           backgroundColor: selected ? "var(--color-surface-active)" : "transparent",
                         }}
@@ -1002,12 +1005,15 @@ export function DashboardClient({
                   <div
                     role="tablist"
                     aria-label="Voice engine"
-                    className="grid grid-cols-2 rounded-[7px] p-0.5"
-                    style={{
-                      backgroundColor: "var(--color-surface)",
-                      border: "1px solid var(--color-border)",
-                    }}
+                    data-active={ttsTier === "bulbul:v4-pro" ? "left" : "right"}
+                    className="studio-toggle"
                   >
+                    <span aria-hidden="true" className="studio-toggle-thumb">
+                      <span
+                        key={tierToggleTick}
+                        className={`studio-toggle-thumb-fill ${tierToggleTick > 0 ? "toggle-squash" : ""}`}
+                      />
+                    </span>
                     {([
                       { id: "bulbul:v4-pro", label: "Pro" },
                       { id: "bulbul:v4-flash", label: "Flash" },
@@ -1019,12 +1025,11 @@ export function DashboardClient({
                           type="button"
                           role="tab"
                           aria-selected={active}
-                          onClick={() => setTtsTier(tier.id)}
-                          className="min-h-8 rounded-[5px] px-2.5 text-[12px] font-medium whitespace-nowrap"
-                          style={{
-                            backgroundColor: active ? "var(--color-surface-active)" : "transparent",
-                            color: active ? "var(--color-text)" : "var(--color-text-secondary)",
+                          onClick={() => {
+                            if (tier.id !== ttsTier) setTierToggleTick((t) => t + 1);
+                            setTtsTier(tier.id);
                           }}
+                          className="studio-toggle-btn"
                         >
                           {tier.label}
                         </button>
@@ -1040,22 +1045,21 @@ export function DashboardClient({
                   <div
                     role="tablist"
                     aria-label="Input mode"
-                    className="grid grid-cols-2 rounded-[7px] p-0.5"
-                    style={{
-                      backgroundColor: "var(--color-surface)",
-                      border: "1px solid var(--color-border)",
-                    }}
+                    data-active={mode === "voice" ? "left" : "right"}
+                    className="studio-toggle studio-toggle--light"
                   >
+                    <span aria-hidden="true" className="studio-toggle-thumb">
+                      <span
+                        key={modeToggleTick}
+                        className={`studio-toggle-thumb-fill ${modeToggleTick > 0 ? "toggle-squash" : ""}`}
+                      />
+                    </span>
                     <button
                       type="button"
                       role="tab"
                       aria-selected={mode === "voice"}
                       onClick={() => handleModeChange("voice")}
-                      className="inline-flex min-h-8 items-center justify-center gap-1.5 rounded-[5px] px-2.5 text-[12px] font-medium whitespace-nowrap"
-                      style={{
-                        backgroundColor: mode === "voice" ? "var(--color-white-surface)" : "transparent",
-                        color: mode === "voice" ? "var(--color-ink-inverse)" : "var(--color-text-secondary)",
-                      }}
+                      className="studio-toggle-btn"
                     >
                       <MicIcon size={12} />
                       <span>Speak</span>
@@ -1065,11 +1069,7 @@ export function DashboardClient({
                       role="tab"
                       aria-selected={mode === "text"}
                       onClick={() => handleModeChange("text")}
-                      className="inline-flex min-h-8 items-center justify-center gap-1.5 rounded-[5px] px-2.5 text-[12px] font-medium whitespace-nowrap"
-                      style={{
-                        backgroundColor: mode === "text" ? "var(--color-white-surface)" : "transparent",
-                        color: mode === "text" ? "var(--color-ink-inverse)" : "var(--color-text-secondary)",
-                      }}
+                      className="studio-toggle-btn"
                     >
                       <KeyboardIcon size={12} />
                       <span>Type</span>

@@ -114,7 +114,7 @@ export function DashboardShell({
                     type="button"
                     onClick={() => onViewChange(item.id)}
                     aria-current={active ? "page" : undefined}
-                    className="pressable relative flex min-h-10 w-full items-center justify-between rounded-[7px] px-2.5 text-[13px] whitespace-nowrap"
+                    className="pressable relative flex min-h-10 w-full items-center justify-between rounded-full px-3.5 text-[13px] whitespace-nowrap"
                     style={{
                       backgroundColor: active ? "var(--color-surface-active)" : "transparent",
                       color: active ? "var(--color-text)" : "var(--color-text-secondary)",
@@ -157,7 +157,7 @@ export function DashboardShell({
           )}
           <Link
             href="/"
-            className="mt-1 flex min-h-9 items-center gap-2 rounded-[6px] pt-1 text-[12px] font-medium hover:opacity-100"
+            className="mt-1 flex min-h-9 items-center gap-2 rounded-full px-2 pt-1 text-[12px] font-medium hover:opacity-100"
             style={{ color: "var(--color-text-secondary)" }}
           >
             <HomeIcon size={14} />
@@ -284,7 +284,7 @@ export function DashboardShell({
                 type="button"
                 onClick={() => onViewChange(item.id)}
                 aria-current={active ? "page" : undefined}
-                className="flex min-h-[48px] flex-col items-center justify-center gap-1 rounded-[7px] text-[12px] font-medium whitespace-nowrap"
+                className="flex min-h-[48px] flex-col items-center justify-center gap-1 rounded-full text-[12px] font-medium whitespace-nowrap"
                 style={{
                   backgroundColor: active ? "var(--color-surface-active)" : "transparent",
                   color: active ? "var(--color-text)" : "var(--color-text-secondary)",

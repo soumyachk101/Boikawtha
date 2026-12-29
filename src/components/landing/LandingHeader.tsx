@@ -225,7 +225,7 @@ export function LandingHeader() {
                 key={link.id}
                 href={link.href}
                 onClick={closeMenu}
-                className={`pressable flex min-h-11 items-center rounded-xl px-3.5 text-sm font-medium ${
+                className={`pressable flex min-h-11 items-center rounded-full px-4 text-sm font-medium ${
                   activeId === link.id
                     ? "bg-[#CCD6F1] font-semibold text-[#3B4888]"
                     : "text-[#505B8F] hover:bg-[#CCD6F1]/40 hover:text-[#3B4888]"

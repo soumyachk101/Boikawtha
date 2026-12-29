@@ -176,7 +176,7 @@
 
 .pressable {
   transition:
-    transform 120ms var(--ease-out),
+    transform 110ms var(--ease-out),
     background-color 150ms var(--ease-out),
     border-color 150ms var(--ease-out),
     color 150ms var(--ease-out),
@@ -184,23 +184,27 @@
 }
 
 .pressable:active:not(:disabled) {
-  transform: scale(0.98);
+  transform: translateY(1.5px) scale(0.985);
 }
 
-/* Dashboard flat hairline buttons (single primary recipe, clean radii) */
+/* Dashboard pill-shaped tactile press-down buttons */
 .btn-primary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.45rem;
-  border-radius: 8px;
+  border-radius: 9999px;
   color: var(--color-accent-ink);
   font-weight: 600;
   background-color: var(--color-accent-fill);
-  border: 1px solid transparent;
+  border: 1px solid rgb(248 245 237 / 0.14);
+  box-shadow:
+    0 3px 0 0 var(--btn-primary-lip, rgb(18 23 46 / 0.65)),
+    inset 0 1px 0 0 rgb(248 245 237 / 0.14);
   white-space: nowrap;
   transition:
-    transform 120ms var(--ease-out),
+    transform 90ms var(--ease-out),
+    box-shadow 90ms var(--ease-out),
     background-color 150ms var(--ease-out),
     opacity 150ms var(--ease-out);
 }
@@ -210,11 +214,15 @@
 }
 
 .btn-primary:active:not(:disabled) {
-  transform: scale(0.98);
+  transform: translateY(2.5px);
+  box-shadow:
+    0 0 0 0 var(--btn-primary-lip, rgb(18 23 46 / 0.65)),
+    inset 0 1px 2px 0 rgb(18 23 46 / 0.25);
 }
 
 .btn-primary:disabled {
   opacity: 0.5;
+  box-shadow: none;
 }
 
 .btn-secondary {
@@ -222,14 +230,16 @@
   align-items: center;
   justify-content: center;
   gap: 0.4rem;
-  border-radius: 8px;
+  border-radius: 9999px;
   color: var(--color-text);
   font-weight: 500;
   background-color: var(--color-surface);
   border: 1px solid var(--color-border-strong);
+  box-shadow: 0 2.5px 0 0 var(--btn-secondary-lip, rgb(10 14 30 / 0.42));
   white-space: nowrap;
   transition:
-    transform 120ms var(--ease-out),
+    transform 90ms var(--ease-out),
+    box-shadow 90ms var(--ease-out),
     background-color 150ms var(--ease-out),
     border-color 150ms var(--ease-out);
 }
@@ -239,11 +249,13 @@
 }
 
 .btn-secondary:active:not(:disabled) {
-  transform: scale(0.98);
+  transform: translateY(2px);
+  box-shadow: 0 0 0 0 var(--btn-secondary-lip, rgb(10 14 30 / 0.42));
 }
 
 .btn-secondary:disabled {
   opacity: 0.5;
+  box-shadow: none;
 }
 
 .btn-ghost {
@@ -251,13 +263,13 @@
   align-items: center;
   justify-content: center;
   gap: 0.4rem;
-  border-radius: 8px;
+  border-radius: 9999px;
   color: var(--color-text-secondary);
   font-weight: 500;
   background-color: transparent;
   white-space: nowrap;
   transition:
-    transform 120ms var(--ease-out),
+    transform 90ms var(--ease-out),
     background-color 150ms var(--ease-out),
     color 150ms var(--ease-out);
 }
@@ -268,7 +280,105 @@
 }
 
 .btn-ghost:active:not(:disabled) {
-  transform: scale(0.98);
+  transform: translateY(1.5px) scale(0.98);
+}
+
+/* Studio pill-shaped segmented toggles with squash-and-stretch thumb */
+.studio-toggle {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-radius: 9999px;
+  padding: 3px;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border-strong);
+  box-shadow: inset 0 1px 2px 0 rgb(10 14 30 / 0.25);
+}
+
+.studio-toggle-thumb {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc(50% - 3px);
+  pointer-events: none;
+  transition: transform 240ms cubic-bezier(0.34, 1.4, 0.5, 1);
+}
+
+.studio-toggle[data-active="right"] .studio-toggle-thumb {
+  transform: translateX(100%);
+}
+
+.studio-toggle-thumb-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 9999px;
+  transform-origin: center;
+  background-color: var(--color-surface-active);
+  box-shadow: 0 1.5px 0 0 rgb(10 14 30 / 0.35);
+}
+
+.studio-toggle--light .studio-toggle-thumb-fill {
+  background-color: var(--color-white-surface);
+  box-shadow: 0 1.5px 0 0 rgb(32 41 79 / 0.35);
+}
+
+.studio-toggle:active .studio-toggle-thumb-fill {
+  transform: scaleX(1.07) scaleY(0.88);
+}
+
+.studio-toggle-btn {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 2rem;
+  border-radius: 9999px;
+  padding-inline: 0.625rem;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--color-text-secondary);
+  transition: color 160ms var(--ease-out), transform 90ms var(--ease-out);
+}
+
+.studio-toggle-btn:active:not(:disabled) {
+  transform: scaleY(0.92);
+}
+
+.studio-toggle-btn[aria-selected="true"] {
+  color: var(--color-text);
+}
+
+.studio-toggle--light .studio-toggle-btn[aria-selected="true"] {
+  color: var(--color-ink-inverse);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .toggle-squash {
+    animation: toggle-squash-kf 340ms cubic-bezier(0.22, 1, 0.36, 1) 1;
+  }
+
+  @keyframes toggle-squash-kf {
+    0% {
+      transform: scaleX(1) scaleY(1);
+    }
+    30% {
+      transform: scaleX(1.16) scaleY(0.82);
+    }
+    62% {
+      transform: scaleX(0.95) scaleY(1.05);
+    }
+    82% {
+      transform: scaleX(1.02) scaleY(0.98);
+    }
+    100% {
+      transform: scaleX(1) scaleY(1);
+    }
+  }
 }
 
 .scroll-pane {
@@ -327,6 +437,8 @@ dialog.app-dialog::backdrop {
   --color-fail-border: rgb(180 35 24 / 0.28);
   --color-scrollbar-track: #f8f5ed;
   --color-scrollbar-thumb: rgb(59 72 136 / 0.32);
+  --btn-primary-lip: #262f5a;
+  --btn-secondary-lip: rgb(59 72 136 / 0.28);
   background-color: var(--color-canvas);
   color: var(--color-text);
   scrollbar-color: var(--color-scrollbar-thumb) var(--color-scrollbar-track);
@@ -437,9 +549,17 @@ dialog.app-dialog::backdrop {
   .btn-primary:active:not(:disabled),
   .btn-secondary:active:not(:disabled),
   .btn-ghost:active:not(:disabled),
+  .studio-toggle:active .studio-toggle-thumb-fill,
+  .studio-toggle-btn:active:not(:disabled),
   .lp-cta-primary:active:not(:disabled),
   .lp-cta-secondary:active:not(:disabled) {
     transform: none;
+  }
+  .studio-toggle-thumb {
+    transition: none;
+  }
+  .toggle-squash {
+    animation: none;
   }
 }
 
