@@ -186,13 +186,15 @@ export default function HomePage() {
               Open the obsidian coaching studio to run a voice session or practice in Type mode right away.
             </p>
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-              <Link
-                href="/dashboard"
-                className="lp-cta-primary inline-flex min-h-12 items-center gap-2 rounded-full px-6 text-sm font-semibold"
-              >
-                <span>Open studio</span>
-                <ArrowRightIcon size={15} />
-              </Link>
+              <MagneticButton>
+                <Link
+                  href="/dashboard"
+                  className="lp-cta-primary inline-flex min-h-12 items-center gap-2 rounded-full px-6 text-sm font-semibold"
+                >
+                  <span>Open studio</span>
+                  <ArrowRightIcon size={15} />
+                </Link>
+              </MagneticButton>
               <a
                 href="#voices"
                 className="lp-cta-secondary inline-flex min-h-12 items-center rounded-full px-6 text-sm font-semibold"

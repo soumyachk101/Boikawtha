@@ -9,6 +9,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
+import { MagneticButton } from "@/components/landing/MagneticButton";
 import {
   ArrowRightIcon,
   BoikawthaMark,
@@ -151,16 +152,18 @@ export function LandingHeader() {
           </nav>
 
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-            <Link
-              href="/dashboard"
-              className="lp-cta-primary group inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold whitespace-nowrap sm:h-10 sm:px-4.5 sm:text-[0.8125rem]"
-            >
-              <span>Open studio</span>
-              <ArrowRightIcon
-                size={14}
-                className="motion-safe:transition-transform motion-safe:duration-150 group-hover:translate-x-0.5"
-              />
-            </Link>
+            <MagneticButton>
+              <Link
+                href="/dashboard"
+                className="lp-cta-primary group inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold whitespace-nowrap sm:h-10 sm:px-4.5 sm:text-[0.8125rem]"
+              >
+                <span>Open studio</span>
+                <ArrowRightIcon
+                  size={14}
+                  className="motion-safe:transition-transform motion-safe:duration-150 group-hover:translate-x-0.5"
+                />
+              </Link>
+            </MagneticButton>
             <button
               type="button"
               onClick={openMenu}
@@ -235,14 +238,16 @@ export function LandingHeader() {
               </a>
             ))}
             <div className="mt-4 border-t border-black/[0.08] pt-4">
-              <Link
-                href="/dashboard"
-                onClick={closeMenu}
-                className="lp-cta-primary flex min-h-12 items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold"
-              >
-                <span>Open studio</span>
-                <ArrowRightIcon size={15} />
-              </Link>
+              <MagneticButton className="w-full">
+                <Link
+                  href="/dashboard"
+                  onClick={closeMenu}
+                  className="lp-cta-primary flex min-h-12 w-full items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold"
+                >
+                  <span>Open studio</span>
+                  <ArrowRightIcon size={15} />
+                </Link>
+              </MagneticButton>
             </div>
           </nav>
         </div>

@@ -9,6 +9,7 @@
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { ArrowRightIcon, ArrowUpIcon, BoikawthaMark } from "@/components/Icons";
+import { MagneticButton } from "@/components/landing/MagneticButton";
 
 const RING_R = 18;
 const RING_C = 2 * Math.PI * RING_R;
@@ -58,13 +59,15 @@ export function LandingFooter() {
               Boi (book) + Kawtha (words). Voice-first explain-it-back coaching built on Saaras v4, Sarvam Prism, Sarvam-105B Conversations, and Sarvam&apos;s new TTS model.
             </p>
             <div className="pt-1">
-              <Link
-                href="/dashboard"
-                className="pressable inline-flex min-h-11 items-center gap-2 rounded-full bg-[#F8F5ED] px-5 text-sm font-semibold text-[#3B4888] hover:bg-[#CCD6F1]"
-              >
-                <span>Open studio</span>
-                <ArrowRightIcon size={14} />
-              </Link>
+              <MagneticButton>
+                <Link
+                  href="/dashboard"
+                  className="pressable inline-flex min-h-11 items-center gap-2 rounded-full bg-[#F8F5ED] px-5 text-sm font-semibold text-[#3B4888] hover:bg-[#CCD6F1]"
+                >
+                  <span>Open studio</span>
+                  <ArrowRightIcon size={14} />
+                </Link>
+              </MagneticButton>
             </div>
           </div>
 

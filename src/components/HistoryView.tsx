@@ -9,6 +9,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { formatRelativeTime, type SessionRecord } from "@/lib/storage";
 import { CloseIcon, SearchIcon, TrashIcon } from "@/components/Icons";
+import { MagneticButton } from "@/components/landing/MagneticButton";
 
 type HistoryViewProps = {
   sessions: SessionRecord[];
@@ -105,9 +106,11 @@ export function HistoryView({ sessions, onDelete, onStartStudio }: HistoryViewPr
             <p className="mx-auto mt-2 max-w-md text-[14px]" style={{ color: "var(--color-text-secondary)" }}>
               Complete a chapter explanation in Studio to record your Feynman score, live checks, and missed concepts.
             </p>
-            <button type="button" onClick={onStartStudio} className="btn-primary mt-6 min-h-10 px-5 text-[13px]">
-              Open Studio
-            </button>
+            <MagneticButton className="mt-6">
+              <button type="button" onClick={onStartStudio} className="btn-primary min-h-10 px-5 text-[13px]">
+                Open Studio
+              </button>
+            </MagneticButton>
           </div>
         ) : (
           <>
