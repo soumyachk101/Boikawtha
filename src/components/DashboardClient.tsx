@@ -1015,8 +1015,8 @@ export function DashboardClient({
                       />
                     </span>
                     {([
-                      { id: "bulbul:v4-pro", label: "Pro" },
-                      { id: "bulbul:v4-flash", label: "Flash" },
+                      { id: "bulbul:v4-pro", label: "Expressive" },
+                      { id: "bulbul:v4-flash", label: "Fast" },
                     ] as const).map((tier) => {
                       const active = ttsTier === tier.id;
                       return (
