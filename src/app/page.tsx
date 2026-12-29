@@ -1,15 +1,15 @@
 /**
- * [INPUT]: depends on chapters from @/lib/books; LandingHeader, LandingWorkbench, VoiceAuditionBand, ExclusionGatesVisual, LandingFooter, Icons
- * [OUTPUT]: exports HomePage SSR landing page combining warm archival gallery surfaces with a crisp graphite interactive workbench
+ * [INPUT]: depends on chapters from @/lib/books; LandingHeader, DotMorphVisual, VoiceAuditionBand, ExclusionGatesVisual, LandingFooter, Icons
+ * [OUTPUT]: exports HomePage SSR landing page combining warm ivory paper surfaces with a slate-indigo dot-morph hero visual
  * [POS]: root route (/) in src/app introducing Boikawtha and routing visitors directly into /dashboard
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
 import Link from "next/link";
 import { chapters } from "@/lib/books";
+import { DotMorphVisual } from "@/components/landing/DotMorphVisual";
 import { ExclusionGatesVisual } from "@/components/landing/ExclusionGatesVisual";
 import { LandingFooter } from "@/components/landing/LandingFooter";
 import { LandingHeader } from "@/components/landing/LandingHeader";
-import { LandingWorkbench } from "@/components/landing/LandingWorkbench";
 import { ModelLoopMindMap } from "@/components/landing/ModelLoopMindMap";
 import { VoiceAuditionBand } from "@/components/landing/VoiceAuditionBand";
 import { ArrowRightIcon } from "@/components/Icons";
@@ -24,47 +24,49 @@ export default function HomePage() {
       <LandingHeader />
 
       <main className="relative z-10">
-        {/* Baseline-aligned editorial masthead + high-above-the-fold interactive workbench */}
-        <section className="flex min-h-[calc(100svh-70px)] flex-col justify-center bg-[#F8F5ED] px-3.5 py-10 sm:px-8 sm:py-12">
-          <div className="mx-auto w-full max-w-[1220px]">
-            <div className="grid items-end gap-7 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,0.9fr)] lg:gap-12">
+        {/* Full-screen hero: heading, Feynman subheading, copy & CTAs left; dotted morph visual right */}
+        <section className="flex min-h-[calc(100svh-70px)] flex-col justify-center bg-[#F8F5ED] px-5 py-10 sm:px-8 sm:py-12">
+          <div className="mx-auto grid w-full max-w-[1220px] items-center gap-10 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] lg:gap-14">
+            <div className="flex flex-col items-start">
               <h1
                 id="main-content"
                 tabIndex={-1}
-                className="font-display text-[clamp(2.55rem,4.8vw,4.3rem)] leading-[1.02] tracking-[-0.028em] text-[#3B4888]"
+                className="font-display text-[clamp(2.8rem,5.2vw,4.55rem)] leading-[1.03] tracking-[-0.028em] text-[#3B4888]"
               >
                 <span className="block">Read once.</span>
                 <span className="block">Explain it back aloud.</span>
               </h1>
 
-              <div className="flex flex-col items-start gap-5 lg:pb-1.5">
-                <p className="max-w-[40ch] text-[1rem] leading-[1.58] text-[#505B8F] sm:text-[1.0625rem]">
-                  Stop highlighting chapters you forget. Boikawtha stays quiet when your reasoning is clear and interrupts aloud the second it slips.
-                </p>
+              <p className="font-display mt-3 text-[clamp(1.35rem,2.3vw,1.9rem)] leading-[1.2] tracking-[-0.018em] text-[#505B8F]">
+                Your personal Feynman coach
+              </p>
 
-                <div className="flex flex-wrap items-center gap-4">
-                  <Link
-                    href="/dashboard"
-                    className="lp-cta-primary group inline-flex min-h-12 items-center gap-2 rounded-full px-6 text-sm font-semibold"
-                  >
-                    <span>Open studio</span>
-                    <ArrowRightIcon
-                      size={15}
-                      className="motion-safe:transition-transform motion-safe:duration-150 group-hover:translate-x-0.5"
-                    />
-                  </Link>
-                  <a
-                    href="#workflow"
-                    className="inline-flex min-h-11 items-center text-sm font-semibold text-[#3B4888] hover:underline"
-                  >
-                    See the pipeline
-                  </a>
-                </div>
+              <p className="mt-6 max-w-[44ch] text-[1rem] leading-[1.6] text-[#505B8F] sm:text-[1.0625rem]">
+                Stop highlighting chapters you forget. Boikawtha stays quiet when your reasoning is clear and interrupts aloud the second it slips.
+              </p>
+
+              <div className="mt-8 flex flex-wrap items-center gap-4">
+                <Link
+                  href="/dashboard"
+                  className="lp-cta-primary group inline-flex min-h-12 items-center gap-2 rounded-full px-6 text-sm font-semibold"
+                >
+                  <span>Open studio</span>
+                  <ArrowRightIcon
+                    size={15}
+                    className="motion-safe:transition-transform motion-safe:duration-150 group-hover:translate-x-0.5"
+                  />
+                </Link>
+                <a
+                  href="#workflow"
+                  className="inline-flex min-h-11 items-center text-sm font-semibold text-[#3B4888] hover:underline"
+                >
+                  See the pipeline
+                </a>
               </div>
             </div>
 
-            <div className="mt-8 sm:mt-11">
-              <LandingWorkbench />
+            <div className="w-full">
+              <DotMorphVisual />
             </div>
           </div>
         </section>

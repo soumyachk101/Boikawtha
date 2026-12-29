@@ -17,7 +17,6 @@ import {
 } from "@/components/Icons";
 
 const SECTION_LINKS = [
-  { id: "workbench", href: "#workbench", label: "Preview" },
   { id: "workflow", href: "#workflow", label: "Workflow" },
   { id: "voices", href: "#voices", label: "Voices" },
   { id: "rules", href: "#rules", label: "Rules" },
@@ -27,7 +26,7 @@ const SECTION_LINKS = [
 export function LandingHeader() {
   const [scrolled, setScrolled] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
-  const [activeId, setActiveId] = useState<string>("workbench");
+  const [activeId, setActiveId] = useState<string>("workflow");
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
 

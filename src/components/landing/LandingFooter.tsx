@@ -72,7 +72,7 @@ export function LandingFooter() {
             <nav aria-label="Footer overview" className="flex flex-col gap-3">
               <h2 className="font-sans text-xs font-semibold text-[#CCD6F1]">Overview</h2>
               <ul className="flex flex-col gap-2.5 text-sm text-[#F8F5ED]">
-                <li><a href="#workbench" className="hover:text-white">Interactive preview</a></li>
+                <li><a href="#main-content" className="hover:text-white">Overview</a></li>
                 <li><a href="#workflow" className="hover:text-white">How it works</a></li>
                 <li><a href="#voices" className="hover:text-white">Voice personas</a></li>
                 <li><a href="#rules" className="hover:text-white">Scoring gates</a></li>
