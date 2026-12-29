@@ -976,11 +976,64 @@ export function DashboardClient({
                           {result.summary}
                         </p>
                       </div>
-                      <div className="text-left sm:text-right">
-                        <p className="font-display text-[50px] leading-none tabular-nums lining-nums" style={{ color: "var(--color-text)" }}>
-                          {result.score}
-                        </p>
-                        <p className="mt-1 text-[12px]" style={{ color: "var(--color-text-tertiary)" }}>
+                      <div className="flex flex-col items-center gap-1.5">
+                        {(() => {
+                          const clamped = Math.max(0, Math.min(100, result.score));
+                          const r = 44;
+                          const c = 2 * Math.PI * r;
+                          const offset = c * (1 - clamped / 100);
+                          return (
+                            <div
+                              className="relative grid size-[104px] place-items-center"
+                              role="img"
+                              aria-label={`Feynman score ${clamped} out of 100`}
+                            >
+                              <svg
+                                width={104}
+                                height={104}
+                                viewBox="0 0 104 104"
+                                aria-hidden="true"
+                                className="absolute inset-0 -rotate-90"
+                              >
+                                <circle
+                                  cx="52"
+                                  cy="52"
+                                  r={r}
+                                  fill="none"
+                                  stroke="#CCD6F1"
+                                  strokeWidth="8"
+                                />
+                                <circle
+                                  cx="52"
+                                  cy="52"
+                                  r={r}
+                                  fill="none"
+                                  stroke="#3B4888"
+                                  strokeWidth="8"
+                                  strokeLinecap="round"
+                                  strokeDasharray={c}
+                                  strokeDashoffset={offset}
+                                  className="motion-safe:transition-[stroke-dashoffset] motion-safe:duration-500 motion-safe:ease-out"
+                                />
+                              </svg>
+                              <div className="relative flex items-baseline justify-center tabular-nums lining-nums">
+                                <span
+                                  className="font-display text-[30px] leading-none font-medium"
+                                  style={{ color: "var(--color-text)" }}
+                                >
+                                  {clamped}
+                                </span>
+                                <span
+                                  className="text-[12px] font-medium"
+                                  style={{ color: "var(--color-text-secondary)" }}
+                                >
+                                  /100
+                                </span>
+                              </div>
+                            </div>
+                          );
+                        })()}
+                        <p className="text-[12px]" style={{ color: "var(--color-text-tertiary)" }}>
                           Feynman score
                         </p>
                       </div>
