@@ -98,6 +98,11 @@ export function DashboardClient({
   const finishingRef = useRef(false);
   const lastActivityAtRef = useRef(0);
   const consecutiveStuckRef = useRef(0);
+  const activeAudioRef = useRef<HTMLAudioElement | null>(null);
+  const activeAudioUrlRef = useRef<string | null>(null);
+  const ttsAbortRef = useRef<AbortController | null>(null);
+  const ttsReaderRef = useRef<ReadableStreamDefaultReader<Uint8Array> | null>(null);
+  const ttsCancelledRef = useRef(false);
 
   useEffect(() => {
     const savedCustom = loadCustomChapters();
@@ -141,7 +146,13 @@ export function DashboardClient({
   useEffect(() => {
     keytermsRef.current = keyterms;
   }, [chapter.id, chapter.book, chapter.author, chapter.keyIdeas]);
-  useEffect(() => () => stopMic(), []);
+  useEffect(
+    () => () => {
+      stopMic();
+      stopSpeaking();
+    },
+    [],
+  );
 
   function appendWords(text: string) {
     const clean = text.trim();
@@ -312,10 +323,50 @@ export function DashboardClient({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase, mode, chapter.id, persona.id]);
 
+  function stopSpeaking() {
+    ttsCancelledRef.current = true;
+    if (ttsAbortRef.current) {
+      ttsAbortRef.current.abort();
+      ttsAbortRef.current = null;
+    }
+    if (ttsReaderRef.current) {
+      void ttsReaderRef.current.cancel().catch(() => {});
+      ttsReaderRef.current = null;
+    }
+    if (activeAudioRef.current) {
+      const a = activeAudioRef.current;
+      activeAudioRef.current = null;
+      a.onended = null;
+      a.onerror = null;
+      try {
+        a.pause();
+        a.removeAttribute("src");
+        a.load();
+      } catch {}
+    }
+    if (activeAudioUrlRef.current) {
+      URL.revokeObjectURL(activeAudioUrlRef.current);
+      activeAudioUrlRef.current = null;
+    }
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+    }
+    speaking.current = false;
+    setReplaying(false);
+  }
+
   async function playBlobUrl(url: string): Promise<void> {
+    if (ttsCancelledRef.current) {
+      URL.revokeObjectURL(url);
+      return;
+    }
     await new Promise<void>((resolve) => {
       const audio = new Audio(url);
+      activeAudioRef.current = audio;
+      activeAudioUrlRef.current = url;
       const done = () => {
+        if (activeAudioRef.current === audio) activeAudioRef.current = null;
+        if (activeAudioUrlRef.current === url) activeAudioUrlRef.current = null;
         URL.revokeObjectURL(url);
         resolve();
       };
@@ -327,7 +378,7 @@ export function DashboardClient({
 
   async function playStreamingAudio(res: Response): Promise<boolean> {
     const body = res.body;
-    if (!body) return false;
+    if (!body || ttsCancelledRef.current) return false;
 
     const canUseMse =
       typeof window !== "undefined" &&
@@ -336,7 +387,7 @@ export function DashboardClient({
 
     if (!canUseMse) {
       const blob = await res.blob();
-      if (!blob.size) return false;
+      if (!blob.size || ttsCancelledRef.current) return false;
       await playBlobUrl(URL.createObjectURL(blob));
       return true;
     }
@@ -345,11 +396,16 @@ export function DashboardClient({
       const ms = new MediaSource();
       const url = URL.createObjectURL(ms);
       const audio = new Audio(url);
+      activeAudioRef.current = audio;
+      activeAudioUrlRef.current = url;
       let settled = false;
       let receivedAny = false;
       const finishPlay = (ok: boolean) => {
         if (settled) return;
         settled = true;
+        if (activeAudioRef.current === audio) activeAudioRef.current = null;
+        if (activeAudioUrlRef.current === url) activeAudioUrlRef.current = null;
+        ttsReaderRef.current = null;
         URL.revokeObjectURL(url);
         resolve(ok);
       };
@@ -360,8 +416,10 @@ export function DashboardClient({
       ms.addEventListener(
         "sourceopen",
         async () => {
+          if (ttsCancelledRef.current) return finishPlay(false);
           const sb = ms.addSourceBuffer("audio/mpeg");
           const reader = body.getReader();
+          ttsReaderRef.current = reader;
           const waitUpdate = () =>
             new Promise<void>((r) => {
               if (!sb.updating) return r();
@@ -371,17 +429,23 @@ export function DashboardClient({
           try {
             let playAttempted = false;
             while (true) {
+              if (ttsCancelledRef.current) {
+                void reader.cancel().catch(() => {});
+                return finishPlay(false);
+              }
               const { value, done } = await reader.read();
-              if (done) break;
+              if (done || ttsCancelledRef.current) break;
               if (!value?.byteLength) continue;
               receivedAny = true;
               await waitUpdate();
+              if (ttsCancelledRef.current || ms.readyState !== "open") break;
               sb.appendBuffer(value);
               if (!playAttempted) {
                 playAttempted = true;
                 audio.play().catch(() => finishPlay(false));
               }
             }
+            if (ttsCancelledRef.current) return finishPlay(false);
             await waitUpdate();
             if (ms.readyState === "open") {
               try {
@@ -399,6 +463,10 @@ export function DashboardClient({
   }
 
   async function speak(line: string, plainFallback = line) {
+    stopSpeaking();
+    ttsCancelledRef.current = false;
+    const controller = new AbortController();
+    ttsAbortRef.current = controller;
     speaking.current = true;
     try {
       const payload = JSON.stringify({
@@ -413,31 +481,41 @@ export function DashboardClient({
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: payload,
+          signal: controller.signal,
         });
-        if (streamRes.ok) played = await playStreamingAudio(streamRes);
+        if (streamRes.ok && !ttsCancelledRef.current) {
+          played = await playStreamingAudio(streamRes);
+        }
       } catch {
+        if (ttsCancelledRef.current) return;
         // Fall through to REST synthesis.
       }
 
-      if (!played) {
+      if (!played && !ttsCancelledRef.current) {
         const res = await fetch("/api/tts", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: payload,
-        });
-        const data = await res.json().catch(() => ({}));
-        if (data.audio) {
+          signal: controller.signal,
+        }).catch(() => null);
+        const data = res ? await res.json().catch(() => ({})) : {};
+        if (data.audio && !ttsCancelledRef.current) {
           await new Promise<void>((resolve) => {
             const audio = new Audio(`data:audio/mp3;base64,${data.audio}`);
-            audio.onended = () => resolve();
-            audio.onerror = () => resolve();
-            audio.play().catch(() => resolve());
+            activeAudioRef.current = audio;
+            const done = () => {
+              if (activeAudioRef.current === audio) activeAudioRef.current = null;
+              resolve();
+            };
+            audio.onended = done;
+            audio.onerror = done;
+            audio.play().catch(done);
           });
           played = true;
         }
       }
 
-      if (!played && "speechSynthesis" in window) {
+      if (!played && !ttsCancelledRef.current && "speechSynthesis" in window) {
         await new Promise<void>((resolve) => {
           const u = new SpeechSynthesisUtterance(plainFallback);
           u.onend = () => resolve();
@@ -446,9 +524,10 @@ export function DashboardClient({
         });
       }
     } finally {
+      if (ttsAbortRef.current === controller) ttsAbortRef.current = null;
       speaking.current = false;
       lastActivityAtRef.current = Date.now();
-      if (phaseRef.current === "live" && modeRef.current === "voice") {
+      if (!ttsCancelledRef.current && phaseRef.current === "live" && modeRef.current === "voice") {
         setStatus("Your turn. Answer and keep explaining.");
       }
     }
@@ -557,6 +636,7 @@ export function DashboardClient({
   }
 
   function selectChapterAndOpenStudio(id: string) {
+    stopSpeaking();
     if (phaseRef.current === "live") stopMic();
     setChapterId(id);
     setPhase("pick");
@@ -575,6 +655,7 @@ export function DashboardClient({
   }
 
   function startSession() {
+    stopSpeaking();
     stopMic();
     setTranscript("");
     setTurns([]);
@@ -604,6 +685,7 @@ export function DashboardClient({
 
   async function finishSession() {
     finishingRef.current = true;
+    stopSpeaking();
     stopMic();
     setFinishing(true);
     setStatus("Finishing transcription...");

@@ -8,7 +8,7 @@
 import { NextResponse } from "next/server";
 import type { SarvamAI } from "sarvamai";
 import { apiKey, getSarvamClient, resolveTtsConfig } from "@/lib/sarvam";
-import { FLASH_MAX_CHARS, sanitizeProText, stripProTags } from "@/lib/tts";
+import { FLASH_MAX_CHARS, normalizeForSpeech, sanitizeProText, stripProTags } from "@/lib/tts";
 
 function getStatusCode(err: unknown): number | undefined {
   if (typeof err === "object" && err !== null && "statusCode" in err) {
@@ -51,8 +51,8 @@ export async function POST(req: Request) {
   const openStream = async (targetModel: typeof model, targetSpeaker: string, fallback: boolean) => {
     const isPro = targetModel === "bulbul:v4-pro";
     const text = isPro
-      ? sanitizeProText(rawText)
-      : stripProTags(rawText).slice(0, FLASH_MAX_CHARS);
+      ? sanitizeProText(normalizeForSpeech(rawText))
+      : normalizeForSpeech(stripProTags(rawText)).slice(0, FLASH_MAX_CHARS);
     if (!text) throw new Error("empty_after_sanitize");
 
     const { data, rawResponse } = await client.textToSpeech

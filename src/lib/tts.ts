@@ -1,6 +1,6 @@
 /**
  * [INPUT]: pure TypeScript helpers with zero runtime dependencies
- * [OUTPUT]: exports PRO_EMOTION_TAGS, PRO_SOUND_TAGS, PRO_MAX_CHARS, PERSONA_PRO_VOICES, PERSONA_FLASH_VOICES, sanitizeProText, stripProTags, extractLeadingEmotion, splitForPro, and TtsModelId
+ * [OUTPUT]: exports PRO_EMOTION_TAGS, PRO_SOUND_TAGS, PRO_MAX_CHARS, PERSONA_PRO_VOICES, PERSONA_FLASH_VOICES, normalizeForSpeech, sanitizeProText, stripProTags, extractLeadingEmotion, splitForPro, and TtsModelId
  * [POS]: Bulbul v4 Pro tag and voice contract module in src/lib, shared by api/tts, api/tts/stream, api/check, and sarvam.ts
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
@@ -48,6 +48,55 @@ export function extractLeadingEmotion(text: string): ProEmotionTag | "" {
   if (!m) return "";
   const tag = m[1].toLowerCase();
   return EMOTION_SET.has(tag) ? (tag as ProEmotionTag) : "";
+}
+
+const LETTER_BY_LETTER_ACRONYMS = new Set([
+  "AI", "UI", "UX", "OS", "IO", "IP", "ID", "QA", "PR", "CI", "CD", "DB",
+  "ML", "DL", "RL", "DP", "API", "CLI", "CPU", "CSS", "DAG", "DFS", "BFS",
+  "DNA", "DNS", "DOM", "ETA", "FAQ", "FYI", "GCP", "GDP", "GPT", "GPU",
+  "GUI", "HDD", "HTML", "HTTP", "HTTPS", "IDE", "JWT", "KPI", "LAN", "LCA",
+  "LLM", "LRU", "MST", "NLP", "OOP", "PDF", "REST", "RNA", "ROI", "SCC",
+  "SDK", "SQL", "SSD", "SSH", "SSL", "STT", "TCP", "TLS", "TPU", "TTS",
+  "UDP", "URI", "URL", "USB", "UV", "VAD", "VPN", "WAN", "XML", "YAML",
+  "AWS", "BST", "AVL", "CNN", "RNN", "DIY", "FIFO", "LIFO", "CEO", "CTO",
+  "CFO", "HR", "PC", "TV",
+]);
+
+/**
+ * Normalizes prose for clear TTS delivery without changing on-screen text:
+ * - Preserves documented <emotion> and [SOUND] tags untouched.
+ * - Spaces out uppercase acronyms (e.g. "BFS" -> "B F S") per Sarvam TTS guidance
+ *   so consonant clusters are spelled letter-by-letter instead of slurred.
+ * - Expands common symbolic operators that TTS engines often drop or garble.
+ */
+export function normalizeForSpeech(text: string): string {
+  // Split around valid tags so we never modify tag names like [LAUGH] or <happy>.
+  const parts = text.split(/(<\/?[a-z]+>|\[[A-Z_]+\])/gi);
+  return parts
+    .map((part) => {
+      if (/^<\/?[a-z]+>$/i.test(part) || /^\[[A-Z_]+\]$/i.test(part)) {
+        return part;
+      }
+      return part
+        .replace(/(\d+)\s*%/g, "$1 percent")
+        .replace(/\s*&\s*/g, " and ")
+        .replace(/\s*->\s*|\s*→\s*/g, " to ")
+        .replace(/\s*≈\s*/g, " about ")
+        .replace(/\s*×\s*/g, " times ")
+        .replace(/\s*>=\s*|\s*≥\s*/g, " at least ")
+        .replace(/\s*<=\s*|\s*≤\s*/g, " at most ")
+        .replace(/\b([A-Z]{2,5})\b/g, (token) => {
+          const isConsonantCluster = !/[AEIOUY]/.test(token) && token.length >= 2;
+          if (LETTER_BY_LETTER_ACRONYMS.has(token) || isConsonantCluster) {
+            return token.split("").join(" ");
+          }
+          return token;
+        })
+        .replace(/\s+/g, " ");
+    })
+    .join("")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 export function stripProTags(text: string): string {

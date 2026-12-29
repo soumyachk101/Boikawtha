@@ -122,7 +122,7 @@ export async function POST(req: Request) {
             role: "system",
             content: `${personaPrompt || "You are a warm, patient reading coach."} The learner paused and seems stuck after explaining only part of the chapter (possibly just a few words).
 Gently help them restart WITHOUT giving away the answer. Briefly echo what they just started saying (if they said anything), then ask ONE easy, concrete guiding question about the next idea in the reference so they can keep going naturally. Do NOT repeat a question from RECENT CONVERSATION.
-Start your reply with EXACTLY one emotion tag from <confused>, <happy>, <whisper>, <sad>, <fear>, <angry>, <shout> (prefer <happy> or <confused> for warmth). Optionally include [LAUGH] or [SIGH]. No quotes or other tags. 1-2 short spoken sentences, maximum 24 words total.`,
+Start your reply with EXACTLY one emotion tag from <confused>, <happy>, <whisper>, <sad>, <fear>, <angry>, <shout> (prefer <happy> or <confused> for warmth). Optionally include [LAUGH] or [SIGH]. No quotes or other tags. Spell out technical acronyms as full words when natural (e.g. "breadth-first search" instead of "BFS"). 1-2 short spoken sentences, maximum 24 words total.`,
           },
           {
             role: "user",
@@ -203,7 +203,7 @@ Start your reply with EXACTLY one emotion tag from <confused>, <happy>, <whisper
             role: "system",
             content: `${personaPrompt || "You are a warm, attentive reading coach."} The learner is explaining a chapter aloud and needs a nudge because ${issue}.
 First, show you actually heard them by briefly acknowledging one concrete thing they just said (using their idea, not generic praise). Then ask ONE natural follow-up question that gently helps them clarify or correct the fuzzy/wrong part. Do NOT repeat a question already asked in RECENT CONVERSATION.
-Start your reply with EXACTLY one emotion tag from <confused>, <happy>, <angry>, <fear>, <sad>, <whisper>, <shout>. Optionally include one sound tag from [SIGH] or [LAUGH] at a natural pause. Use no other tags or quotes. Keep it to 1-2 short spoken sentences, maximum 26 words total.`,
+Start your reply with EXACTLY one emotion tag from <confused>, <happy>, <angry>, <fear>, <sad>, <whisper>, <shout>. Optionally include one sound tag from [SIGH] or [LAUGH] at a natural pause. Use no other tags or quotes. Spell out technical acronyms as full words when natural (e.g. "breadth-first search" instead of "BFS"). Keep it to 1-2 short spoken sentences, maximum 26 words total.`,
           },
           {
             role: "user",
