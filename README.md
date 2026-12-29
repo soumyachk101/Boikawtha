@@ -91,17 +91,80 @@ flowchart TD
     GapCard --> Storage["localStorage History (boikawtha-sessions-v1)"]
 ```
 
-## Run it
+## Setup & run locally
+
+### Prerequisites
+
+- **Node.js 18+** (20 LTS or newer recommended) and `npm`
+- A **Sarvam AI API key** from [indus.sarvam.ai/key-management](https://indus.sarvam.ai/key-management)
+- A modern browser (Chrome, Edge, Safari, or Firefox) with microphone access for **Speak** mode (optional — **Type** mode works without a mic)
+
+### 1. Clone and install dependencies
 
 ```bash
+git clone <your-repo-url>
+cd Boikawtha
 npm install
-cp .env.example .env.local   # add your SARVAM_API_KEY from indus.sarvam.ai/key-management
-npm run dev                  # http://localhost:3000
 ```
 
-Without a key the UI still loads and Type mode accepts text; scoring,
-transcription, and voice playback show a clear "add SARVAM_API_KEY" state
-instead of failing silently.
+### 2. Create `.env.local` from the template
+
+**macOS / Linux (bash/zsh):**
+
+```bash
+cp .env.example .env.local
+```
+
+**Windows (PowerShell):**
+
+```powershell
+Copy-Item .env.example .env.local
+```
+
+### 3. Add your `SARVAM_API_KEY`
+
+Open `.env.local` and paste your key:
+
+```env
+SARVAM_API_KEY=your_actual_sarvam_api_key
+```
+
+> `.env.local` is already listed in `.gitignore`, so your key will never be committed. You can leave the optional model override lines in `.env.example` as-is — the app uses working defaults automatically.
+
+### 4. Start the app
+
+**Development mode:**
+
+```bash
+npm run dev
+```
+
+**Production build (matches deployment):**
+
+```bash
+npm run build
+npm run start
+```
+
+Open [http://localhost:3000](http://localhost:3000), then click **Open studio** (or go directly to [http://localhost:3000/dashboard](http://localhost:3000/dashboard)).
+
+> Next.js reads `.env.local` only when the server starts. If you add or change `SARVAM_API_KEY` while the server is running, stop it (`Ctrl+C`) and start it again.
+
+### 5. Try a session
+
+1. Pick one of the preloaded chapters (or click **+ Add Notes** to paste your own).
+2. Choose a coach persona (**Curious 12-Year-Old**, **Skeptical Peer**, or **Book Club Host**).
+3. Choose **Expressive** or **Fast** voice style and **Speak** or **Type** mode in the right panel.
+4. Click **Start explaining**. Allow microphone access if using **Speak** mode.
+5. Click **Finish session** when done to generate your Knowledge Gap Card and save it to **History** (stored locally in `localStorage`).
+
+### Troubleshooting
+
+- **"Add SARVAM_API_KEY to .env.local"**: Confirm the file is named `.env.local` (not `.env.local.txt`), sits in the project root next to `package.json`, and restart the server.
+- **No key yet?**: The UI still loads and **Type** mode accepts text; transcription, live scoring, and voice playback show a clear key prompt instead of failing silently.
+- **Microphone blocked**: Check browser site permissions for `localhost:3000`, or switch the right-panel toggle to **Type** mode.
+- **402 / 403 errors from Sarvam**: `402` means your credit balance is empty; `403` means the API key is invalid.
+- **Deploying (e.g. Vercel)**: Add `SARVAM_API_KEY` in your hosting dashboard's Environment Variables settings and trigger a fresh redeploy.
 
 ## Stack
 
