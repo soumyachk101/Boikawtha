@@ -921,7 +921,7 @@ export function DashboardClient({
                 )}
 
                 <p className="mt-8 pt-4 text-[12px]" style={{ borderTop: "1px solid var(--color-border)", color: "var(--color-text-tertiary)" }}>
-                  Saaras v4 ({ttsTier === "bulbul:v4-pro" ? "Bulbul v4 Pro" : "Bulbul v4 Flash"}, {activeVoiceId}), Sarvam Prism scoring, Sarvam-105B barge-in.
+                  Saaras v4 ({ttsTier === "bulbul:v4-pro" ? "Sarvam's new TTS model" : "Fast TTS"}, {activeVoiceId}), Sarvam Prism scoring, Sarvam-105B barge-in.
                 </p>
               </div>
             </div>

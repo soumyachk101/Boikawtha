@@ -98,7 +98,7 @@ export function VoicesPanel({
   }
 
   return (
-    <div className="scroll-pane flex-1 px-4 py-6 sm:px-8 sm:py-8">
+    <div className="studio-paper scroll-pane flex-1 px-4 py-6 sm:px-8 sm:py-8">
       <div className="mx-auto max-w-4xl space-y-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
@@ -106,7 +106,7 @@ export function VoicesPanel({
               Voices
             </h1>
             <p className="mt-1 text-[14px]" style={{ color: "var(--color-text-secondary)" }}>
-              Audition Bulbul v4 Pro emotion tags or switch to Flash for lower latency.
+              Audition Sarvam&apos;s new TTS model emotion tags or switch to Flash for lower latency.
             </p>
           </div>
           <div
@@ -116,8 +116,8 @@ export function VoicesPanel({
             style={{ borderBottom: "1px solid var(--color-border)" }}
           >
             {([
-              { id: "bulbul:v4-pro", label: "Bulbul v4 Pro" },
-              { id: "bulbul:v4-flash", label: "Bulbul v4 Flash" },
+              { id: "bulbul:v4-pro", label: "Sarvam's new TTS model" },
+              { id: "bulbul:v4-flash", label: "Fast TTS" },
             ] as const).map((tier) => {
               const active = ttsTier === tier.id;
               return (

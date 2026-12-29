@@ -9,7 +9,7 @@ import { DashboardClient } from "@/components/DashboardClient";
 export const metadata = {
   title: "Studio | Boikawtha",
   description:
-    "Obsidian coaching dashboard for live voice practice, custom chapters, Bulbul v4 Pro voices, and saved Feynman score history.",
+    "Obsidian coaching dashboard for live voice practice, custom chapters, Sarvam's new TTS model voices, and saved Feynman score history.",
 };
 
 export default async function DashboardPage({

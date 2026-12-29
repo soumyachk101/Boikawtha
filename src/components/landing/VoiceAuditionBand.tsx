@@ -100,7 +100,7 @@ export function VoiceAuditionBand() {
       <div className="mx-auto w-full max-w-[1220px]">
         <div className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr] lg:items-end">
           <h2 className="font-display text-[clamp(2.15rem,4.2vw,3.35rem)] leading-[1.06] tracking-[-0.025em] text-[#3B4888]">
-            Three reading partners, each with a real Bulbul v4 Pro voice.
+            Three reading partners, each powered by Sarvam&apos;s new TTS model.
           </h2>
           <p className="max-w-[44ch] text-[15px] leading-relaxed text-[#505B8F] sm:text-base lg:pb-1">
             Emotion tags stay out of the transcript bubble while guiding the spoken performance. Audition each voice live below.

@@ -84,7 +84,7 @@ export function HistoryView({ sessions, onDelete, onStartStudio }: HistoryViewPr
   }, [selected]);
 
   return (
-    <div className="scroll-pane flex-1 px-4 py-6 sm:px-8 sm:py-8">
+    <div className="studio-paper scroll-pane flex-1 px-4 py-6 sm:px-8 sm:py-8">
       <div className="mx-auto max-w-5xl space-y-6">
         <div>
           <h1 className="font-display text-[32px] leading-tight" style={{ color: "var(--color-text)" }}>

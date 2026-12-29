@@ -34,7 +34,7 @@ const GATES = [
   {
     id: "echo",
     title: "Mic muted during speech",
-    detail: "Drops PCM audio chunks while Bulbul speaks so it never transcribes itself.",
+    detail: "Drops PCM audio chunks while the coach speaks so it never transcribes itself.",
     defaultOn: true,
     triggersLine: "",
   },

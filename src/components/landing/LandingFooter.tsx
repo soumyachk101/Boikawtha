@@ -1,8 +1,8 @@
 "use client";
 /**
  * [INPUT]: depends on next/link, react hooks, and Icons
- * [OUTPUT]: exports LandingFooter solid architectural obsidian footer with real navigation links and scroll-progress back-to-top button
- * [POS]: terminal footer on src/app/page.tsx (original solid literary-studio design with no cloned horizon imagery)
+ * [OUTPUT]: exports LandingFooter in brand slate indigo (#3B4888) with all navigation columns, back-to-top ring, and debossed BOIKAWTHA wordmark
+ * [POS]: terminal footer on src/app/page.tsx
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
 
@@ -45,8 +45,8 @@ export function LandingFooter() {
 
   return (
     <footer className="bg-[#3B4888] text-[#F8F5ED]">
-      <div className="mx-auto w-full max-w-[1260px] px-5 pt-16 pb-10 sm:px-8">
-        <div className="grid gap-12 border-b border-white/10 pb-14 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:gap-16">
+      <div className="mx-auto w-full max-w-[1260px] px-5 pt-16 pb-8 sm:px-8 sm:pb-10">
+        <div className="grid gap-12 border-b border-white/12 pb-14 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:gap-16">
           <div className="flex flex-col gap-4">
             <Link href="/" className="flex w-fit items-center gap-2.5 text-white">
               <BoikawthaMark size={30} />
@@ -55,7 +55,7 @@ export function LandingFooter() {
               </span>
             </Link>
             <p className="max-w-[34ch] text-sm leading-relaxed text-[#CCD6F1]">
-              Boi (book) + Kawtha (words). Voice-first explain-it-back coaching built on Saaras v4, Sarvam Prism, Sarvam-105B Conversations, and Bulbul v4 Pro.
+              Boi (book) + Kawtha (words). Voice-first explain-it-back coaching built on Saaras v4, Sarvam Prism, Sarvam-105B Conversations, and Sarvam&apos;s new TTS model.
             </p>
             <div className="pt-1">
               <Link
@@ -95,14 +95,14 @@ export function LandingFooter() {
                 <li><a href="https://docs.sarvam.ai/api/api-guides-tutorials/models/saaras" target="_blank" rel="noopener noreferrer" className="hover:text-white">Saaras v4</a></li>
                 <li><a href="https://docs.sarvam.ai/api/token-factory/models/sarvam-prism" target="_blank" rel="noopener noreferrer" className="hover:text-white">Sarvam Prism</a></li>
                 <li><a href="https://docs.sarvam.ai/api/token-factory/models/sarvam-105b" target="_blank" rel="noopener noreferrer" className="hover:text-white">Sarvam-105B</a></li>
-                <li><a href="https://docs.sarvam.ai/api/api-guides-tutorials/models/bulbul" target="_blank" rel="noopener noreferrer" className="hover:text-white">Bulbul v4</a></li>
+                <li><a href="https://docs.sarvam.ai/" target="_blank" rel="noopener noreferrer" className="hover:text-white">Sarvam TTS</a></li>
               </ul>
             </nav>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-4 pt-6 text-xs text-[#CCD6F1]">
-          <p>Built for the Sarvam Year-End Hackathon, Track 01: Read More Books.</p>
+        {/* Bottom row: quiet scroll-progress back-to-top + oversized debossed wordmark */}
+        <div className="flex items-center justify-end pt-6">
           <button
             type="button"
             onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
@@ -132,6 +132,20 @@ export function LandingFooter() {
             </svg>
             <ArrowUpIcon size={15} />
           </button>
+        </div>
+
+        <div className="mt-2 w-full overflow-hidden text-center select-none sm:mt-4" aria-hidden="true">
+          <p
+            className="font-display whitespace-nowrap text-[clamp(3.1rem,13.6vw,12.2rem)] leading-[0.86] font-normal tracking-[0.04em] uppercase"
+            style={{
+              color: "#333f78",
+              textShadow:
+                "0 1.5px 0 rgb(204 214 241 / 0.24), 0 -1px 1px rgb(16 22 48 / 0.52)",
+              WebkitTextStroke: "0.75px rgb(204 214 241 / 0.08)",
+            }}
+          >
+            BOIKAWTHA
+          </p>
         </div>
       </div>
     </footer>

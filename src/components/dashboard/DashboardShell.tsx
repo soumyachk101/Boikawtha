@@ -216,9 +216,9 @@ export function DashboardShell({
           </header>
         ) : (
           <header
-            className="flex min-h-[56px] shrink-0 flex-wrap items-center justify-between gap-3 px-4 py-2 sm:px-6"
+            className="studio-paper flex min-h-[56px] shrink-0 flex-wrap items-center justify-between gap-3 px-4 py-2 sm:px-6"
             style={{
-              backgroundColor: "var(--color-bar-bg)",
+              backgroundColor: "var(--color-canvas)",
               borderBottom: "1px solid var(--color-border)",
             }}
           >

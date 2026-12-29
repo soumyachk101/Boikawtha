@@ -102,7 +102,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* Live Bulbul v4 Pro voice audition section */}
+        {/* Live Sarvam's new TTS model voice audition section */}
         <VoiceAuditionBand />
 
         {/* Interactive scoring guardrails inside crisp graphite stage */}

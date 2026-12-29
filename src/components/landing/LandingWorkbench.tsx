@@ -51,7 +51,7 @@ const SAMPLES = {
     clarity: 76,
     accuracy: 6,
     completeness: 5,
-    note: "Accuracy dropped below 40%. Bulbul v4 Pro interrupts aloud in persona.",
+    note: "Accuracy dropped below 40%. Sarvam's new TTS model interrupts aloud in persona.",
     interruption: "Wait, small declines do not matter at all?",
   },
 } as const;
@@ -165,7 +165,7 @@ export function LandingWorkbench() {
           Silent when you are clear. Aloud when you slip.
         </p>
         <p className="text-xs text-white/88 sm:text-sm">
-          Interactive preview using recorded smoke-test scores and live Bulbul v4 Pro audio.
+          Interactive preview using recorded smoke-test scores and live Sarvam&apos;s new TTS model audio.
         </p>
       </div>
 
@@ -359,7 +359,7 @@ export function LandingWorkbench() {
                 <div className="space-y-4">
                   <div>
                     <p className="text-[15px] font-semibold text-[#3B4888]">
-                      Live Bulbul v4 Pro persona auditions
+                      Live Sarvam&apos;s new TTS model persona auditions
                     </p>
                     <p className="text-xs text-[#505B8F]">
                       Streams real MP3 audio directly from /api/tts/stream with emotion tags.
@@ -427,7 +427,7 @@ export function LandingWorkbench() {
                     ["Clarity gate", "Below 45%", "Interrupts when explanations lean on unexplained jargon."],
                     ["Accuracy gate", "Below 40%", "Interrupts when claims contradict the chapter reference."],
                     ["Cooldown guardrail", "9 seconds", "Prevents back-to-back interruptions while you answer."],
-                    ["Echo-gate mute", "While speaking", "Drops mic audio frames during Bulbul TTS playback."],
+                    ["Echo-gate mute", "While speaking", "Drops mic audio frames during coach TTS playback."],
                   ].map(([title, value, desc]) => (
                     <div key={title} className="flex flex-wrap items-baseline justify-between gap-3 p-4">
                       <div>

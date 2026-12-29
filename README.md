@@ -25,12 +25,12 @@ interruption. Finish and you get a Knowledge Gap Card with a Feynman Score.
 4. Silent pass (`Clarity >= 0.45` and `Accuracy >= 0.40`): green pulse, no LLM
    generation call, nobody interrupts. Below threshold: **Sarvam-105B
    Conversations** generates a one-sentence interruption (max 15 words) tagged
-   with one of the 12 documented **Bulbul v4 Pro** emotion/sound tags (clean
-   prose in the UI, tagged text for Pro audio). **Bulbul v4 Pro** streams MP3
+   with one of the 12 documented **Sarvam's new TTS model** emotion/sound tags (clean
+   prose in the UI, tagged text for Pro audio). **Sarvam's new TTS model** streams MP3
    playback over `POST /api/tts/stream` (with REST `/api/tts` and automatic
-   `bulbul:v4-flash` fallback on `422`), then listening resumes.
+   fast TTS fallback on `422`), then listening resumes.
 5. Guardrails: 9s cooldown after each interruption, mic buffer muted while
-   Bulbul speaks (no echo), 500-char tag-sanitized Pro cap, 90s SDK timeout,
+   the coach speaks (no echo), 500-char tag-sanitized Pro cap, 90s SDK timeout,
    and a manual "Finish thought" button as demo fallback.
 6. Finish → Knowledge Gap Card: Feynman Score 0–100, per-check score trend,
    and 2–3 missed or fuzzy concepts.
@@ -45,8 +45,8 @@ anywhere.
 | Saaras v4 | Chunked speech-to-text with `keyterms` | `POST api.sarvam.ai/speech-to-text`, `saaras:v4` (`codemix`) |
 | Sarvam Prism | Silent calibrated scoring | `POST api.sarvam.ai/v2/systemone`, `sarvam-prism` |
 | Sarvam-105B Conversations | Tagged persona interruptions (only on failure) + gap card | `POST api.sarvam.ai/v2/chat/completions`, `sarvam-105b-conversations` |
-| Bulbul v4 Pro | Expressive streamed barge-in playback (`sarvamai@1.1.27-alpha.1`) | `POST api.sarvam.ai/text-to-speech/stream` & `/text-to-speech`, `bulbul:v4-pro` |
-| Bulbul v4 Flash | Fast mode toggle & `422` fallback | Same TTS routes, `bulbul:v4-flash` |
+| Sarvam's new TTS model | Expressive streamed barge-in playback (`sarvamai@1.1.27-alpha.1`) | `POST api.sarvam.ai/text-to-speech/stream` & `/text-to-speech` |
+| Fast TTS mode | Fast mode toggle & `422` fallback | Same TTS routes |
 
 ## Run it
 

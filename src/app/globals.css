@@ -417,6 +417,7 @@ dialog.app-dialog::backdrop {
 .studio-paper {
   color-scheme: light;
   --color-canvas: #f8f5ed;
+  --color-rail: #fcfaf5;
   --color-surface: #e5eaf7;
   --color-surface-hover: #ccd6f1;
   --color-surface-active: #bcc9ec;

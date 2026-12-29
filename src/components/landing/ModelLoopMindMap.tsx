@@ -59,8 +59,8 @@ const NODES: ReadonlyArray<{
     endpoint: "POST /v2/chat/completions",
     title: "One 15-word persona question, only on slip",
     summary:
-      "Runs strictly when Prism flags low clarity or factual drift. Returns clean prose for the UI plus one documented Bulbul v4 Pro emotion tag.",
-    feeds: "Tagged line -> Bulbul v4 Pro",
+      "Runs strictly when Prism flags low clarity or factual drift. Returns clean prose for the UI plus one documented Sarvam's new TTS model emotion tag.",
+    feeds: "Tagged line -> Sarvam's new TTS model",
     gate: "9s cooldown after every interruption",
     icon: ShieldIcon,
     positionClass: "lg:col-start-3 lg:row-start-3",
@@ -69,11 +69,11 @@ const NODES: ReadonlyArray<{
   {
     id: "bulbul",
     phase: "4. Speak",
-    model: "Bulbul v4 Pro",
+    model: "Sarvam's new TTS model",
     endpoint: "POST /text-to-speech/stream",
     title: "Emotion-tagged streamed playback",
     summary:
-      "Streams MP3 audio in the persona voice via sarvamai@1.1.27-alpha.1 (with automatic Bulbul v4 Flash fallback). Drops mic input while speaking.",
+      "Streams MP3 audio in the persona voice via sarvamai@1.1.27-alpha.1 (with automatic fast TTS fallback). Drops mic input while speaking.",
     feeds: "Playback ends -> Mic reopens to Saaras v4",
     gate: "500-char cap, 90s client timeout",
     icon: VolumeIcon,
