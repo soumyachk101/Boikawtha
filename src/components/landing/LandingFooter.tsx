@@ -44,7 +44,7 @@ export function LandingFooter() {
   }, []);
 
   return (
-    <footer className="bg-[#0e0f11] text-[#f5f5f7]">
+    <footer className="bg-[#3B4888] text-[#F8F5ED]">
       <div className="mx-auto w-full max-w-[1260px] px-5 pt-16 pb-10 sm:px-8">
         <div className="grid gap-12 border-b border-white/10 pb-14 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:gap-16">
           <div className="flex flex-col gap-4">
@@ -54,13 +54,13 @@ export function LandingFooter() {
                 Boikawtha
               </span>
             </Link>
-            <p className="max-w-[34ch] text-sm leading-relaxed text-[#a1a1a6]">
+            <p className="max-w-[34ch] text-sm leading-relaxed text-[#CCD6F1]">
               Boi (book) + Kawtha (words). Voice-first explain-it-back coaching built on Saaras v4, Sarvam Prism, Sarvam-105B Conversations, and Bulbul v4 Pro.
             </p>
             <div className="pt-1">
               <Link
                 href="/dashboard"
-                className="pressable inline-flex min-h-11 items-center gap-2 rounded-full bg-[#f5f5f7] px-5 text-sm font-semibold text-[#141413] hover:bg-white"
+                className="pressable inline-flex min-h-11 items-center gap-2 rounded-full bg-[#F8F5ED] px-5 text-sm font-semibold text-[#3B4888] hover:bg-[#CCD6F1]"
               >
                 <span>Open studio</span>
                 <ArrowRightIcon size={14} />
@@ -70,8 +70,8 @@ export function LandingFooter() {
 
           <div className="grid grid-cols-2 gap-8 sm:grid-cols-3">
             <nav aria-label="Footer overview" className="flex flex-col gap-3">
-              <h2 className="font-sans text-xs font-semibold text-[#a1a1a6]">Overview</h2>
-              <ul className="flex flex-col gap-2.5 text-sm text-[#e4e4e7]">
+              <h2 className="font-sans text-xs font-semibold text-[#CCD6F1]">Overview</h2>
+              <ul className="flex flex-col gap-2.5 text-sm text-[#F8F5ED]">
                 <li><a href="#workbench" className="hover:text-white">Interactive preview</a></li>
                 <li><a href="#workflow" className="hover:text-white">How it works</a></li>
                 <li><a href="#voices" className="hover:text-white">Voice personas</a></li>
@@ -80,8 +80,8 @@ export function LandingFooter() {
             </nav>
 
             <nav aria-label="Footer studio" className="flex flex-col gap-3">
-              <h2 className="font-sans text-xs font-semibold text-[#a1a1a6]">Studio</h2>
-              <ul className="flex flex-col gap-2.5 text-sm text-[#e4e4e7]">
+              <h2 className="font-sans text-xs font-semibold text-[#CCD6F1]">Studio</h2>
+              <ul className="flex flex-col gap-2.5 text-sm text-[#F8F5ED]">
                 <li><Link href="/dashboard" className="hover:text-white">Live studio</Link></li>
                 <li><Link href="/dashboard?view=chapters" className="hover:text-white">Chapters &amp; notes</Link></li>
                 <li><Link href="/dashboard?view=voices" className="hover:text-white">Voice personas</Link></li>
@@ -90,8 +90,8 @@ export function LandingFooter() {
             </nav>
 
             <nav aria-label="Footer models" className="flex flex-col gap-3">
-              <h2 className="font-sans text-xs font-semibold text-[#a1a1a6]">Sarvam docs</h2>
-              <ul className="flex flex-col gap-2.5 text-sm text-[#e4e4e7]">
+              <h2 className="font-sans text-xs font-semibold text-[#CCD6F1]">Sarvam docs</h2>
+              <ul className="flex flex-col gap-2.5 text-sm text-[#F8F5ED]">
                 <li><a href="https://docs.sarvam.ai/api/api-guides-tutorials/models/saaras" target="_blank" rel="noopener noreferrer" className="hover:text-white">Saaras v4</a></li>
                 <li><a href="https://docs.sarvam.ai/api/token-factory/models/sarvam-prism" target="_blank" rel="noopener noreferrer" className="hover:text-white">Sarvam Prism</a></li>
                 <li><a href="https://docs.sarvam.ai/api/token-factory/models/sarvam-105b" target="_blank" rel="noopener noreferrer" className="hover:text-white">Sarvam-105B</a></li>
@@ -101,7 +101,7 @@ export function LandingFooter() {
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-4 pt-6 text-xs text-[#a1a1a6]">
+        <div className="flex flex-wrap items-center justify-between gap-4 pt-6 text-xs text-[#CCD6F1]">
           <p>Built for the Sarvam Year-End Hackathon, Track 01: Read More Books.</p>
           <button
             type="button"
@@ -123,7 +123,7 @@ export function LandingFooter() {
                 cy="20"
                 r={RING_R}
                 fill="none"
-                stroke="#2997ff"
+                stroke="#CCD6F1"
                 strokeWidth="2"
                 strokeLinecap="round"
                 strokeDasharray={RING_C}

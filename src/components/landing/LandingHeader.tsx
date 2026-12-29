@@ -97,16 +97,16 @@ export function LandingHeader() {
           className={`pointer-events-auto relative mx-auto flex w-full items-center justify-between gap-2 transition-[max-width,height,padding,background-color,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
             scrolled
               ? "h-[56px] max-w-[960px] rounded-full border border-black/[0.09] bg-white/88 px-2.5 shadow-[0_18px_44px_-22px_rgb(10_10_12_/_0.22),inset_0_1px_0_rgb(255_255_255_/_0.9)] backdrop-blur-2xl sm:px-3"
-              : "h-[58px] max-w-[1060px] rounded-full border border-black/[0.05] bg-[#fafafa]/82 px-2.5 backdrop-blur-md sm:px-3"
+              : "h-[58px] max-w-[1060px] rounded-full border border-[#3B4888]/10 bg-[#F8F5ED]/88 px-2.5 backdrop-blur-md sm:px-3"
           }`}
         >
           <Link
             href="/"
             aria-label="Boikawtha home"
-            className="pressable group flex shrink-0 items-center gap-2 rounded-full py-1 ps-1 pe-2 text-[#141413] whitespace-nowrap sm:gap-2.5"
+            className="pressable group flex shrink-0 items-center gap-2 rounded-full py-1 ps-1 pe-2 text-[#3B4888] whitespace-nowrap sm:gap-2.5"
           >
             <BoikawthaMark size={28} className="transition-transform duration-200 group-hover:scale-105" />
-            <span className="font-display inline-flex items-baseline text-[1.28rem] font-medium tracking-[-0.02em] text-[#141413] sm:text-[1.42rem]">
+            <span className="font-display inline-flex items-baseline text-[1.28rem] font-medium tracking-[-0.02em] text-[#3B4888] sm:text-[1.42rem]">
               <span>Boikawtha</span>
             </span>
           </Link>
@@ -130,8 +130,8 @@ export function LandingHeader() {
                     onBlur={() => setHoveredId(null)}
                     className={`relative inline-flex h-8 items-center rounded-full px-3 text-[0.8125rem] font-semibold whitespace-nowrap transition-colors duration-150 ${
                       isPillHere || isActive
-                        ? "text-[#0a0a0c]"
-                        : "text-[#52525b] hover:text-[#0a0a0c]"
+                        ? "text-[#3B4888]"
+                        : "text-[#505B8F] hover:text-[#3B4888]"
                     }`}
                   >
                     {isPillHere && (
@@ -168,7 +168,7 @@ export function LandingHeader() {
               aria-controls="bw-mobile-menu"
               aria-expanded={menuOpen}
               aria-label="Open menu"
-              className="pressable inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-black/[0.12] bg-white text-[#0a0a0c] hover:bg-[#f3f4f6] md:hidden"
+              className="pressable inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-[#3B4888]/18 bg-[#fcfaf5] text-[#3B4888] hover:bg-[#CCD6F1]/50 md:hidden"
             >
               <MenuIcon size={17} />
             </button>
@@ -180,7 +180,7 @@ export function LandingHeader() {
             className="pointer-events-none absolute right-14 bottom-[1px] left-14 h-[2px] overflow-hidden rounded-full"
           >
             <div
-              className="h-full w-full origin-left bg-[#0066cc] transition-opacity duration-200"
+              className="h-full w-full origin-left bg-[#3B4888] transition-opacity duration-200"
               style={{
                 transform: `scaleX(${scrollProgress})`,
                 opacity: scrolled ? 1 : 0,
@@ -199,13 +199,13 @@ export function LandingHeader() {
         onClick={(e) => {
           if (e.target === dialogRef.current) closeMenu();
         }}
-        className="pointer-events-auto m-0 ms-auto h-svh max-h-none w-80 max-w-[85dvw] border-s border-black/[0.08] bg-[#fafafa] p-0 text-[#0a0a0c] shadow-2xl"
+        className="pointer-events-auto m-0 ms-auto h-svh max-h-none w-80 max-w-[85dvw] border-s border-[#3B4888]/14 bg-[#F8F5ED] p-0 text-[#3B4888] shadow-2xl"
       >
         <div className="flex h-full flex-col">
           <div className="flex items-center justify-between border-b border-black/[0.08] px-5 py-4">
             <div className="flex items-center gap-2.5">
               <BoikawthaMark size={26} />
-              <span className="font-display text-[1.3rem] font-medium tracking-[-0.02em] text-[#0a0a0c]">
+              <span className="font-display text-[1.3rem] font-medium tracking-[-0.02em] text-[#3B4888]">
                 Boikawtha
               </span>
             </div>
@@ -214,7 +214,7 @@ export function LandingHeader() {
               onClick={closeMenu}
               autoFocus
               aria-label="Close menu"
-              className="pressable inline-flex size-11 items-center justify-center rounded-full border border-black/[0.1] bg-white text-[#0a0a0c] hover:bg-[#f3f4f6]"
+              className="pressable inline-flex size-11 items-center justify-center rounded-full border border-[#3B4888]/18 bg-[#fcfaf5] text-[#3B4888] hover:bg-[#CCD6F1]/50"
             >
               <CloseIcon size={17} />
             </button>
@@ -228,8 +228,8 @@ export function LandingHeader() {
                 onClick={closeMenu}
                 className={`pressable flex min-h-11 items-center rounded-xl px-3.5 text-sm font-medium ${
                   activeId === link.id
-                    ? "bg-[#eef4ff] font-semibold text-[#0f4bd0]"
-                    : "text-[#52525b] hover:bg-black/[0.04] hover:text-[#0a0a0c]"
+                    ? "bg-[#CCD6F1] font-semibold text-[#3B4888]"
+                    : "text-[#505B8F] hover:bg-[#CCD6F1]/40 hover:text-[#3B4888]"
                 }`}
               >
                 {link.label}

@@ -96,13 +96,13 @@ export function VoiceAuditionBand() {
   }
 
   return (
-    <section id="voices" className="scroll-mt-24 border-t border-black/[0.07] bg-[#f7f6f2] px-5 py-20 sm:px-8 sm:py-24">
+    <section id="voices" className="scroll-mt-24 border-t border-[#3B4888]/12 bg-[#F8F5ED] px-5 py-20 sm:px-8 sm:py-24">
       <div className="mx-auto max-w-[1220px]">
         <div className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr] lg:items-end">
-          <h2 className="font-display text-[clamp(2.15rem,4.2vw,3.35rem)] leading-[1.06] tracking-[-0.025em] text-[#141413]">
+          <h2 className="font-display text-[clamp(2.15rem,4.2vw,3.35rem)] leading-[1.06] tracking-[-0.025em] text-[#3B4888]">
             Three reading partners, each with a real Bulbul v4 Pro voice.
           </h2>
-          <p className="max-w-[44ch] text-[15px] leading-relaxed text-[#52524c] sm:text-base lg:pb-1">
+          <p className="max-w-[44ch] text-[15px] leading-relaxed text-[#505B8F] sm:text-base lg:pb-1">
             Emotion tags stay out of the transcript bubble while guiding the spoken performance. Audition each voice live below.
           </p>
         </div>
@@ -128,14 +128,14 @@ export function VoiceAuditionBand() {
                   className="grid gap-4 p-5 sm:p-6 md:grid-cols-[15rem_1fr_auto] md:items-center md:gap-8"
                 >
                   <div>
-                    <p className="text-[16px] font-semibold text-[#141413]">{p.name}</p>
-                    <p className="mt-0.5 font-mono text-[12px] text-[#52524c]">
+                    <p className="text-[16px] font-semibold text-[#3B4888]">{p.name}</p>
+                    <p className="mt-0.5 font-mono text-[12px] text-[#505B8F]">
                       {PERSONA_PRO_VOICES[p.id]}
                     </p>
                   </div>
                   <div>
-                    <p className="text-[15px] text-[#141413]">&ldquo;{sample.clean}&rdquo;</p>
-                    <p className="mt-1 text-[13px] text-[#52524c]">
+                    <p className="text-[15px] text-[#3B4888]">&ldquo;{sample.clean}&rdquo;</p>
+                    <p className="mt-1 text-[13px] text-[#505B8F]">
                       {p.desc}. Default tag: &lt;{sample.tag}&gt;
                     </p>
                   </div>

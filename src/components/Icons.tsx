@@ -11,15 +11,15 @@ export function BoikawthaMark({ size = 24, className }: IconProps) {
   // Monochrome open-book spine paired with crisp acoustic cadence marks.
   return (
     <svg width={size} height={size} viewBox="0 0 28 28" fill="none" className={className} aria-hidden="true">
-      <rect width="28" height="28" rx="7.5" fill="#141413" />
+      <rect width="28" height="28" rx="7.5" fill="#3B4888" />
       <path
         d="M7 18.8V9.2L14 11.8L21 9.2V18.8L14 21.4L7 18.8Z"
-        stroke="#f7f6f2"
+        stroke="#F8F5ED"
         strokeWidth="1.7"
         strokeLinejoin="round"
       />
-      <path d="M14 11.8V21.4" stroke="#f7f6f2" strokeWidth="1.5" strokeLinecap="round" />
-      <path d="M10.5 7.4v1.8M14 5.8v3.4M17.5 7.4v1.8" stroke="#f7f6f2" strokeWidth="1.5" strokeLinecap="round" />
+      <path d="M14 11.8V21.4" stroke="#F8F5ED" strokeWidth="1.5" strokeLinecap="round" />
+      <path d="M10.5 7.4v1.8M14 5.8v3.4M17.5 7.4v1.8" stroke="#CCD6F1" strokeWidth="1.5" strokeLinecap="round" />
     </svg>
   );
 }

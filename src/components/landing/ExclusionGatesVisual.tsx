@@ -49,23 +49,23 @@ export function ExclusionGatesVisual() {
   const bothScoreGatesOn = enabled.clarity && enabled.accuracy;
 
   return (
-    <div className="overflow-hidden rounded-[16px] bg-white shadow-[0_24px_64px_-22px_rgb(5_22_68_/_0.34)] ring-1 ring-black/[0.06]">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-black/[0.07] bg-[#f8f9fb] px-5 py-3.5">
-        <p className="text-sm font-semibold text-[#0a0a0c]">Real-time barge-in guardrails</p>
-        <span className="rounded-full bg-white px-3 py-1 text-xs font-semibold tabular-nums text-[#0a0a0c] ring-1 ring-black/[0.08]">
+    <div className="overflow-hidden rounded-[16px] bg-[#fcfaf5] shadow-[0_24px_64px_-22px_rgb(59_72_136_/_0.28)] ring-1 ring-[#3B4888]/12">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#3B4888]/12 bg-[#CCD6F1]/45 px-5 py-3.5">
+        <p className="text-sm font-semibold text-[#3B4888]">Real-time barge-in guardrails</p>
+        <span className="rounded-full bg-[#F8F5ED] px-3 py-1 text-xs font-semibold tabular-nums text-[#3B4888] ring-1 ring-[#3B4888]/16">
           {activeCount} of {GATES.length} active
         </span>
       </div>
 
       <div className="grid gap-6 p-5 md:grid-cols-[1.25fr_0.9fr] md:p-6">
-        <ul className="divide-y divide-black/[0.07] rounded-2xl ring-1 ring-black/[0.07]">
+        <ul className="divide-y divide-[#3B4888]/12 rounded-2xl ring-1 ring-[#3B4888]/12">
           {GATES.map((gate) => {
             const on = Boolean(enabled[gate.id]);
             return (
               <li key={gate.id} className="flex items-start justify-between gap-4 p-4">
                 <div>
-                  <p className="text-sm font-semibold text-[#0a0a0c]">{gate.title}</p>
-                  <p className="mt-0.5 text-xs leading-relaxed text-[#52525b]">{gate.detail}</p>
+                  <p className="text-sm font-semibold text-[#3B4888]">{gate.title}</p>
+                  <p className="mt-0.5 text-xs leading-relaxed text-[#505B8F]">{gate.detail}</p>
                 </div>
                 <button
                   type="button"
@@ -74,7 +74,7 @@ export function ExclusionGatesVisual() {
                   aria-label={`Toggle ${gate.title}`}
                   onClick={() => setEnabled((prev) => ({ ...prev, [gate.id]: !prev[gate.id] }))}
                   className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full p-1 transition-colors ${
-                    on ? "bg-[#0066cc]" : "bg-[#d4d4d8]"
+                    on ? "bg-[#3B4888]" : "bg-[#CCD6F1]"
                   }`}
                 >
                   <span
@@ -89,10 +89,10 @@ export function ExclusionGatesVisual() {
           })}
         </ul>
 
-        <div className="flex flex-col justify-between gap-4 rounded-2xl bg-[#f8f9fb] p-5 ring-1 ring-black/[0.06]">
+        <div className="flex flex-col justify-between gap-4 rounded-2xl bg-[#CCD6F1]/40 p-5 ring-1 ring-[#3B4888]/12">
           <div>
-            <p className="text-xs font-semibold text-[#666670]">Resulting coach behavior</p>
-            <p className="mt-2 flex items-start gap-2 text-sm font-semibold text-[#0a0a0c]">
+            <p className="text-xs font-semibold text-[#505B8F]">Resulting coach behavior</p>
+            <p className="mt-2 flex items-start gap-2 text-sm font-semibold text-[#3B4888]">
               {bothScoreGatesOn ? (
                 <>
                   <CheckCircleIcon size={17} className="mt-0.5 shrink-0 text-[#16a34a]" />
@@ -113,16 +113,16 @@ export function ExclusionGatesVisual() {
             </p>
           </div>
 
-          <div className="space-y-2 border-t border-black/[0.08] pt-4 text-xs text-[#52525b]">
+          <div className="space-y-2 border-t border-[#3B4888]/14 pt-4 text-xs text-[#505B8F]">
             <p>
               Cooldown:{" "}
-              <strong className="font-semibold text-[#0a0a0c]">
+              <strong className="font-semibold text-[#3B4888]">
                 {enabled.cooldown ? "9s breathing room" : "Off (risks overlapping replies)"}
               </strong>
             </p>
             <p>
               Echo protection:{" "}
-              <strong className="font-semibold text-[#0a0a0c]">
+              <strong className="font-semibold text-[#3B4888]">
                 {enabled.echo ? "Active during TTS" : "Off (risks self-transcription)"}
               </strong>
             </p>

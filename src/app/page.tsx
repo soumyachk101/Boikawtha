@@ -25,20 +25,20 @@ export default function HomePage() {
 
       <main className="relative z-10">
         {/* Baseline-aligned editorial masthead + high-above-the-fold interactive workbench */}
-        <section className="bg-[#f7f6f2] px-3.5 pt-8 pb-16 sm:px-8 sm:pt-10 sm:pb-20">
+        <section className="bg-[#F8F5ED] px-3.5 pt-8 pb-16 sm:px-8 sm:pt-10 sm:pb-20">
           <div className="mx-auto w-full max-w-[1220px]">
             <div className="grid items-end gap-7 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,0.9fr)] lg:gap-12">
               <h1
                 id="main-content"
                 tabIndex={-1}
-                className="font-display text-[clamp(2.55rem,4.8vw,4.3rem)] leading-[1.02] tracking-[-0.028em] text-[#141413]"
+                className="font-display text-[clamp(2.55rem,4.8vw,4.3rem)] leading-[1.02] tracking-[-0.028em] text-[#3B4888]"
               >
                 <span className="block">Read once.</span>
                 <span className="block">Explain it back aloud.</span>
               </h1>
 
               <div className="flex flex-col items-start gap-5 lg:pb-1.5">
-                <p className="max-w-[40ch] text-[1rem] leading-[1.58] text-[#52524c] sm:text-[1.0625rem]">
+                <p className="max-w-[40ch] text-[1rem] leading-[1.58] text-[#505B8F] sm:text-[1.0625rem]">
                   Stop highlighting chapters you forget. Boikawtha stays quiet when your reasoning is clear and interrupts aloud the second it slips.
                 </p>
 
@@ -55,7 +55,7 @@ export default function HomePage() {
                   </Link>
                   <a
                     href="#workflow"
-                    className="inline-flex min-h-11 items-center text-sm font-semibold text-[#005bb5] hover:underline"
+                    className="inline-flex min-h-11 items-center text-sm font-semibold text-[#3B4888] hover:underline"
                   >
                     See the pipeline
                   </a>
@@ -72,20 +72,20 @@ export default function HomePage() {
         {/* Workflow: interactive radial mind map around the core coaching loop */}
         <section
           id="workflow"
-          className="scroll-mt-24 border-t border-black/[0.07] bg-[#ffffff] px-5 py-20 sm:px-8 sm:py-24"
+          className="scroll-mt-24 border-t border-[#3B4888]/12 bg-[#fcfaf5] px-5 py-20 sm:px-8 sm:py-24"
         >
           <div className="mx-auto max-w-[1220px] space-y-10">
             <div className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr] lg:items-end">
-              <h2 className="font-display text-[clamp(2.15rem,4.2vw,3.35rem)] leading-[1.06] tracking-[-0.025em] text-[#141413]">
+              <h2 className="font-display text-[clamp(2.15rem,4.2vw,3.35rem)] leading-[1.06] tracking-[-0.025em] text-[#3B4888]">
                 Four Sarvam models wired into one loop.
               </h2>
               <div className="flex flex-col items-start gap-3 lg:pb-1">
-                <p className="max-w-[44ch] text-[15px] leading-relaxed text-[#52524c] sm:text-base">
+                <p className="max-w-[44ch] text-[15px] leading-relaxed text-[#505B8F] sm:text-base">
                   Click any node in the mind map to inspect what it receives, its guardrail, and where it passes control next.
                 </p>
                 <Link
                   href="/dashboard?view=studio"
-                  className="inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-[#005bb5] hover:underline"
+                  className="inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-[#3B4888] hover:underline"
                 >
                   <span>Start a live session</span>
                   <ArrowRightIcon size={14} />
@@ -101,13 +101,13 @@ export default function HomePage() {
         <VoiceAuditionBand />
 
         {/* Interactive scoring guardrails inside crisp graphite stage */}
-        <section id="rules" className="scroll-mt-24 bg-[#ffffff] px-3.5 py-20 sm:px-8 sm:py-24">
+        <section id="rules" className="scroll-mt-24 bg-[#fcfaf5] px-3.5 py-20 sm:px-8 sm:py-24">
           <div className="lp-stage mx-auto w-full max-w-[1220px] px-3 py-8 sm:px-8 sm:py-12 lg:px-10">
             <div className="mx-auto mb-7 max-w-2xl text-center">
               <h2 className="font-display text-[clamp(1.95rem,3.8vw,2.95rem)] leading-[1.08] tracking-[-0.024em] text-white">
                 Strict enough to catch drift. Calm enough to let you think.
               </h2>
-              <p className="mx-auto mt-3 max-w-[54ch] text-sm leading-relaxed text-[#d4d4d8]">
+              <p className="mx-auto mt-3 max-w-[54ch] text-sm leading-relaxed text-[#CCD6F1]">
                 Toggle the barge-in guardrails below to inspect how Clarity, Accuracy, cooldown, and echo muting work together.
               </p>
             </div>
@@ -120,15 +120,15 @@ export default function HomePage() {
         {/* Chapters launcher */}
         <section
           id="chapters"
-          className="scroll-mt-24 border-t border-black/[0.07] bg-[#f7f6f2] px-5 py-20 sm:px-8 sm:py-24"
+          className="scroll-mt-24 border-t border-[#3B4888]/12 bg-[#F8F5ED] px-5 py-20 sm:px-8 sm:py-24"
         >
           <div className="mx-auto max-w-[1220px]">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
-                <h2 className="font-display text-[clamp(2.15rem,4.1vw,3.2rem)] leading-[1.06] tracking-[-0.025em] text-[#141413]">
+                <h2 className="font-display text-[clamp(2.15rem,4.1vw,3.2rem)] leading-[1.06] tracking-[-0.025em] text-[#3B4888]">
                   Pick a chapter, or save your own notes.
                 </h2>
-                <p className="mt-3 max-w-[54ch] text-[15px] text-[#52524c] sm:text-base">
+                <p className="mt-3 max-w-[54ch] text-[15px] text-[#505B8F] sm:text-base">
                   Preloaded chapters ship with reference summaries and Saaras v4 keyterms. Custom notes live locally inside your dashboard.
                 </p>
               </div>
@@ -150,18 +150,18 @@ export default function HomePage() {
                   <div className="lp-inner flex h-full flex-col justify-between gap-3 p-6">
                     <div className="flex items-start justify-between gap-4">
                       <div>
-                        <p className="text-[18px] font-semibold text-[#141413] group-hover:text-[#005bb5]">
+                        <p className="text-[18px] font-semibold text-[#3B4888] group-hover:underline">
                           {chapter.book}
                         </p>
-                        <p className="mt-0.5 text-sm text-[#52524c]">
+                        <p className="mt-0.5 text-sm text-[#505B8F]">
                           {chapter.author}, {chapter.chapter}
                         </p>
                       </div>
-                      <span className="shrink-0 rounded-full bg-[#f1efe9] px-2.5 py-1 text-xs font-semibold tabular-nums text-[#52524c]">
+                      <span className="shrink-0 rounded-full bg-[#CCD6F1] px-2.5 py-1 text-xs font-semibold tabular-nums text-[#3B4888]">
                         {chapter.minutes} min
                       </span>
                     </div>
-                    <p className="border-t border-black/[0.06] pt-3 text-xs text-[#61615a]">
+                    <p className="border-t border-[#3B4888]/10 pt-3 text-xs text-[#616B9C]">
                       Keyterms: {chapter.keyIdeas.join(", ")}
                     </p>
                   </div>
@@ -172,12 +172,12 @@ export default function HomePage() {
         </section>
 
         {/* Quiet typographic closing CTA (zero cloned 3D artwork) */}
-        <section className="border-t border-black/[0.07] bg-[#ffffff] px-5 py-20 text-center sm:px-8 sm:py-24">
+        <section className="border-t border-[#3B4888]/12 bg-[#fcfaf5] px-5 py-20 text-center sm:px-8 sm:py-24">
           <div className="mx-auto max-w-2xl">
-            <h2 className="font-display text-[clamp(2.25rem,4.6vw,3.65rem)] leading-[1.05] tracking-[-0.028em] text-[#141413]">
+            <h2 className="font-display text-[clamp(2.25rem,4.6vw,3.65rem)] leading-[1.05] tracking-[-0.028em] text-[#3B4888]">
               Close the book. Test what actually stuck.
             </h2>
-            <p className="mx-auto mt-4 max-w-[46ch] text-base text-[#52524c]">
+            <p className="mx-auto mt-4 max-w-[46ch] text-base text-[#505B8F]">
               Open the obsidian coaching studio to run a voice session or practice in Type mode right away.
             </p>
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3">

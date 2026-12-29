@@ -171,15 +171,15 @@ export function LandingWorkbench() {
 
       {/* Frosted glass bezel wrapping crisp white macOS-style app frame */}
       <div className="lp-glass mx-auto max-w-[1080px]">
-        <div className="overflow-hidden rounded-[16px] bg-white shadow-[0_24px_64px_-22px_rgb(5_22_68_/_0.36)] ring-1 ring-black/[0.06]">
+        <div className="overflow-hidden rounded-[16px] bg-[#fcfaf5] shadow-[0_24px_64px_-22px_rgb(59_72_136_/_0.3)] ring-1 ring-[#3B4888]/12">
           {/* Clean studio header bar (no fake OS traffic lights or URL pill per Hallmark Floor 47a) */}
-          <div className="flex items-center justify-between gap-2 border-b border-black/[0.07] bg-[#f8f9fb] px-4 py-3 sm:px-5">
-            <span className="text-xs font-semibold text-[#151513]">
+          <div className="flex items-center justify-between gap-2 border-b border-[#3B4888]/12 bg-[#CCD6F1]/40 px-4 py-3 sm:px-5">
+            <span className="text-xs font-semibold text-[#3B4888]">
               Boikawtha interactive coach preview
             </span>
             <Link
               href="/dashboard"
-              className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold whitespace-nowrap text-[#0054ad] hover:underline"
+              className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold whitespace-nowrap text-[#3B4888] hover:underline"
             >
               <span>Open full studio</span>
               <ArrowUpRightIcon size={13} />
@@ -190,7 +190,7 @@ export function LandingWorkbench() {
           <div
             role="tablist"
             aria-label="Preview tabs"
-            className="flex flex-wrap items-center gap-1.5 border-b border-black/[0.07] bg-[#fafafa] px-3 py-2.5 lg:hidden"
+            className="flex flex-wrap items-center gap-1.5 border-b border-[#3B4888]/12 bg-[#F8F5ED] px-3 py-2.5 lg:hidden"
           >
             {TABS.map((t) => {
               const active = activeTab === t.id;
@@ -203,8 +203,8 @@ export function LandingWorkbench() {
                   onClick={() => setActiveTab(t.id)}
                   className={`min-h-9 rounded-lg px-3 text-xs font-semibold ${
                     active
-                      ? "bg-[#0a0a0c] text-white"
-                      : "bg-white text-[#52525b] ring-1 ring-black/[0.08]"
+                      ? "bg-[#3B4888] text-[#F8F5ED]"
+                      : "bg-[#fcfaf5] text-[#505B8F] ring-1 ring-[#3B4888]/14"
                   }`}
                 >
                   {t.label}
@@ -215,8 +215,8 @@ export function LandingWorkbench() {
 
           {/* Desktop 2-column app shell preview */}
           <div className="grid lg:grid-cols-[220px_minmax(0,1fr)]">
-            <aside className="hidden border-r border-black/[0.07] bg-[#f8f9fb] p-3 lg:flex lg:flex-col lg:gap-1">
-              <p className="px-2.5 pt-1 pb-2 text-[12px] font-semibold text-[#666670]">
+            <aside className="hidden border-r border-[#3B4888]/12 bg-[#CCD6F1]/32 p-3 lg:flex lg:flex-col lg:gap-1">
+              <p className="px-2.5 pt-1 pb-2 text-[12px] font-semibold text-[#505B8F]">
                 Studio preview
               </p>
               {TABS.map((t) => {
@@ -231,8 +231,8 @@ export function LandingWorkbench() {
                     onClick={() => setActiveTab(t.id)}
                     className={`flex min-h-10 w-full items-center gap-2.5 rounded-xl px-3 text-left text-[13px] font-medium transition-colors ${
                       active
-                        ? "bg-white font-semibold text-[#0a0a0c] shadow-[0_1px_3px_rgb(10_10_12_/_0.08)] ring-1 ring-black/[0.06]"
-                        : "text-[#52525b] hover:bg-black/[0.04] hover:text-[#0a0a0c]"
+                        ? "bg-[#fcfaf5] font-semibold text-[#3B4888] shadow-[0_1px_3px_rgb(59_72_136_/_0.12)] ring-1 ring-[#3B4888]/14"
+                        : "text-[#505B8F] hover:bg-[#CCD6F1]/40 hover:text-[#3B4888]"
                     }`}
                   >
                     <Icon size={15} />
@@ -241,10 +241,10 @@ export function LandingWorkbench() {
                 );
               })}
 
-              <div className="mt-auto rounded-xl border border-black/[0.06] bg-white p-3">
-                <p className="text-[12px] font-semibold text-[#666670]">Interruption bars</p>
-                <p className="mt-1 text-xs text-[#0a0a0c] tabular-nums">Clarity &lt; 45%</p>
-                <p className="text-xs text-[#0a0a0c] tabular-nums">Accuracy &lt; 40%</p>
+              <div className="mt-auto rounded-xl border border-[#3B4888]/12 bg-[#fcfaf5] p-3">
+                <p className="text-[12px] font-semibold text-[#505B8F]">Interruption bars</p>
+                <p className="mt-1 text-xs text-[#3B4888] tabular-nums">Clarity &lt; 45%</p>
+                <p className="text-xs text-[#3B4888] tabular-nums">Accuracy &lt; 40%</p>
               </div>
             </aside>
 
@@ -253,17 +253,17 @@ export function LandingWorkbench() {
                 <div className="flex flex-col gap-5">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                      <p className="text-[15px] font-semibold text-[#0a0a0c]">
+                      <p className="text-[15px] font-semibold text-[#3B4888]">
                         Atomic Habits: The surprising power of tiny gains
                       </p>
-                      <p className="text-xs text-[#52525b]">
+                      <p className="text-xs text-[#505B8F]">
                         Toggle a recorded sample to see how Sarvam Prism gates barge-in.
                       </p>
                     </div>
                     <div
                       role="tablist"
                       aria-label="Sample scenario"
-                      className="inline-flex rounded-full bg-[#f3f4f6] p-1 ring-1 ring-black/[0.06]"
+                      className="inline-flex rounded-full bg-[#CCD6F1]/55 p-1 ring-1 ring-[#3B4888]/14"
                     >
                       {(["pass", "barge"] as const).map((k) => (
                         <button
@@ -274,8 +274,8 @@ export function LandingWorkbench() {
                           onClick={() => setScenarioKey(k)}
                           className={`min-h-8 rounded-full px-3.5 text-xs font-semibold ${
                             scenarioKey === k
-                              ? "bg-[#0a0a0c] text-white"
-                              : "text-[#52525b] hover:text-[#0a0a0c]"
+                              ? "bg-[#3B4888] text-[#F8F5ED]"
+                              : "text-[#505B8F] hover:text-[#3B4888]"
                           }`}
                         >
                           {SAMPLES[k].label}
@@ -286,11 +286,11 @@ export function LandingWorkbench() {
 
                   <div className="grid gap-5 md:grid-cols-[1.35fr_1fr]">
                     <div className="flex flex-col gap-4">
-                      <div className="rounded-2xl bg-[#f8f9fb] p-4 ring-1 ring-black/[0.06]">
-                        <p className="text-[12px] font-semibold text-[#666670]">
+                      <div className="rounded-2xl bg-[#F8F5ED] p-4 ring-1 ring-[#3B4888]/12">
+                        <p className="text-[12px] font-semibold text-[#505B8F]">
                           Transcript sent to /v2/systemone
                         </p>
-                        <p className="mt-1.5 text-[14px] leading-relaxed text-[#0a0a0c]">
+                        <p className="mt-1.5 text-[14px] leading-relaxed text-[#3B4888]">
                           {scenario.transcript}
                         </p>
                       </div>
@@ -301,7 +301,7 @@ export function LandingWorkbench() {
                             <AlertIcon size={14} />
                             <span>Curious 12-Year-Old (confused, nupur_en_kids)</span>
                           </p>
-                          <p className="mt-1 text-[15px] font-medium text-[#0a0a0c]">
+                          <p className="mt-1 text-[15px] font-medium text-[#3B4888]">
                             &ldquo;{scenario.interruption}&rdquo;
                           </p>
                         </div>
@@ -313,7 +313,7 @@ export function LandingWorkbench() {
                       )}
                     </div>
 
-                    <div className="flex flex-col justify-between gap-4 rounded-2xl bg-[#f8f9fb] p-4 ring-1 ring-black/[0.06]">
+                    <div className="flex flex-col justify-between gap-4 rounded-2xl bg-[#F8F5ED] p-4 ring-1 ring-[#3B4888]/12">
                       <div className="space-y-4">
                         {[
                           { label: "Clarity", val: scenario.clarity, min: 45 },
@@ -324,8 +324,8 @@ export function LandingWorkbench() {
                           return (
                             <div key={m.label}>
                               <div className="flex items-baseline justify-between text-xs">
-                                <span className="font-semibold text-[#0a0a0c]">{m.label}</span>
-                                <span className="tabular-nums text-[#52525b]">
+                                <span className="font-semibold text-[#3B4888]">{m.label}</span>
+                                <span className="tabular-nums text-[#505B8F]">
                                   {m.val}% ({ok ? "Pass" : `< ${m.min}%`})
                                 </span>
                               </div>
@@ -339,7 +339,7 @@ export function LandingWorkbench() {
                                 />
                                 <span
                                   aria-hidden="true"
-                                  className="absolute top-[-3px] h-3.5 w-[2px] rounded-full bg-[#0a0a0c]/45"
+                                  className="absolute top-[-3px] h-3.5 w-[2px] rounded-full bg-[#3B4888]/50"
                                   style={{ left: `${m.min}%` }}
                                 />
                               </div>
@@ -347,7 +347,7 @@ export function LandingWorkbench() {
                           );
                         })}
                       </div>
-                      <p className="text-[12px] leading-relaxed text-[#52525b]">
+                      <p className="text-[12px] leading-relaxed text-[#505B8F]">
                         Measured live with <code className="font-mono font-medium">sarvam-prism</code>.
                       </p>
                     </div>
@@ -358,10 +358,10 @@ export function LandingWorkbench() {
               {activeTab === "voices" && (
                 <div className="space-y-4">
                   <div>
-                    <p className="text-[15px] font-semibold text-[#0a0a0c]">
+                    <p className="text-[15px] font-semibold text-[#3B4888]">
                       Live Bulbul v4 Pro persona auditions
                     </p>
-                    <p className="text-xs text-[#52525b]">
+                    <p className="text-xs text-[#505B8F]">
                       Streams real MP3 audio directly from /api/tts/stream with emotion tags.
                     </p>
                   </div>
@@ -370,15 +370,15 @@ export function LandingWorkbench() {
                       {voiceErr}
                     </p>
                   )}
-                  <div className="divide-y divide-black/[0.07] rounded-2xl ring-1 ring-black/[0.07]">
+                  <div className="divide-y divide-[#3B4888]/12 rounded-2xl ring-1 ring-[#3B4888]/12">
                     {personas.map((p) => {
                       const active = playingId === p.id;
                       const loading = loadingId === p.id;
                       return (
                         <div key={p.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
                           <div className="min-w-0">
-                            <p className="text-sm font-semibold text-[#0a0a0c]">{p.name}</p>
-                            <p className="text-xs text-[#52525b]">
+                            <p className="text-sm font-semibold text-[#3B4888]">{p.name}</p>
+                            <p className="text-xs text-[#505B8F]">
                               {PERSONA_PRO_VOICES[p.id]}, {p.desc}
                             </p>
                           </div>
@@ -404,25 +404,25 @@ export function LandingWorkbench() {
                     <Link
                       key={c.id}
                       href={`/dashboard?chapter=${c.id}`}
-                      className="group flex flex-col justify-between gap-2 rounded-2xl bg-[#f8f9fb] p-4 ring-1 ring-black/[0.06] hover:bg-white hover:ring-[#155dfc]/40"
+                      className="group flex flex-col justify-between gap-2 rounded-2xl bg-[#F8F5ED] p-4 ring-1 ring-[#3B4888]/12 hover:bg-[#CCD6F1]/40 hover:ring-[#3B4888]/40"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div>
-                          <p className="text-sm font-semibold text-[#0a0a0c] group-hover:text-[#0f4bd0]">
+                          <p className="text-sm font-semibold text-[#3B4888] group-hover:underline">
                             {c.book}
                           </p>
-                          <p className="text-xs text-[#52525b]">{c.author}</p>
+                          <p className="text-xs text-[#505B8F]">{c.author}</p>
                         </div>
-                        <span className="text-xs tabular-nums text-[#666670]">{c.minutes}m</span>
+                        <span className="text-xs tabular-nums text-[#616B9C]">{c.minutes}m</span>
                       </div>
-                      <p className="text-xs text-[#52525b]">{c.chapter}</p>
+                      <p className="text-xs text-[#505B8F]">{c.chapter}</p>
                     </Link>
                   ))}
                 </div>
               )}
 
               {activeTab === "rules" && (
-                <div className="divide-y divide-black/[0.07] rounded-2xl bg-[#f8f9fb] ring-1 ring-black/[0.06]">
+                <div className="divide-y divide-[#3B4888]/12 rounded-2xl bg-[#F8F5ED] ring-1 ring-[#3B4888]/12">
                   {[
                     ["Clarity gate", "Below 45%", "Interrupts when explanations lean on unexplained jargon."],
                     ["Accuracy gate", "Below 40%", "Interrupts when claims contradict the chapter reference."],
@@ -431,10 +431,10 @@ export function LandingWorkbench() {
                   ].map(([title, value, desc]) => (
                     <div key={title} className="flex flex-wrap items-baseline justify-between gap-3 p-4">
                       <div>
-                        <p className="text-sm font-semibold text-[#0a0a0c]">{title}</p>
-                        <p className="text-xs text-[#52525b]">{desc}</p>
+                        <p className="text-sm font-semibold text-[#3B4888]">{title}</p>
+                        <p className="text-xs text-[#505B8F]">{desc}</p>
                       </div>
-                      <span className="rounded-full bg-white px-2.5 py-1 text-xs font-semibold tabular-nums text-[#0a0a0c] ring-1 ring-black/[0.08]">
+                      <span className="rounded-full bg-[#CCD6F1] px-2.5 py-1 text-xs font-semibold tabular-nums text-[#3B4888] ring-1 ring-[#3B4888]/14">
                         {value}
                       </span>
                     </div>
@@ -447,10 +447,10 @@ export function LandingWorkbench() {
                   {STACK_ROWS.map((row) => (
                     <div key={row.model} className="grid gap-1 p-4 sm:grid-cols-[13rem_1fr] sm:items-baseline sm:gap-4">
                       <div>
-                        <p className="text-sm font-semibold text-[#0a0a0c]">{row.model}</p>
-                        <p className="font-mono text-[12px] text-[#0f4bd0]">{row.endpoint}</p>
+                        <p className="text-sm font-semibold text-[#3B4888]">{row.model}</p>
+                        <p className="font-mono text-[12px] text-[#3B4888]/80">{row.endpoint}</p>
                       </div>
-                      <p className="text-xs leading-relaxed text-[#52525b]">{row.role}</p>
+                      <p className="text-xs leading-relaxed text-[#505B8F]">{row.role}</p>
                     </div>
                   ))}
                 </div>
