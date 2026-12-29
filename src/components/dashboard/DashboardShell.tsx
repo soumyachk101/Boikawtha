@@ -197,7 +197,7 @@ export function DashboardShell({
             </div>
 
             <div
-              className="flex shrink-0 items-center justify-end gap-2 px-4 py-2 sm:px-5 lg:border-l lg:border-[var(--color-border)]"
+              className="flex shrink-0 items-center justify-center gap-2 px-4 py-2 sm:px-5 lg:border-l lg:border-[var(--color-border)]"
               style={{
                 backgroundColor: "var(--color-rail)",
                 borderBottom: "1px solid var(--color-border)",
@@ -207,10 +207,10 @@ export function DashboardShell({
               <button
                 type="button"
                 onClick={onAddNotes}
-                className="btn-secondary min-h-8 px-3 text-[12px]"
+                className="btn-secondary min-h-9 px-3.5 text-[13px] lg:w-full"
               >
-                <PlusIcon size={13} />
-                <span>Notes</span>
+                <PlusIcon size={14} />
+                <span>Add Notes</span>
               </button>
             </div>
           </header>

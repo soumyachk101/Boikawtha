@@ -25,7 +25,7 @@ export default function HomePage() {
 
       <main className="relative z-10">
         {/* Baseline-aligned editorial masthead + high-above-the-fold interactive workbench */}
-        <section className="bg-[#F8F5ED] px-3.5 pt-8 pb-16 sm:px-8 sm:pt-10 sm:pb-20">
+        <section className="flex min-h-[calc(100svh-70px)] flex-col justify-center bg-[#F8F5ED] px-3.5 py-10 sm:px-8 sm:py-12">
           <div className="mx-auto w-full max-w-[1220px]">
             <div className="grid items-end gap-7 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,0.9fr)] lg:gap-12">
               <h1
@@ -72,9 +72,9 @@ export default function HomePage() {
         {/* Workflow: interactive radial mind map around the core coaching loop */}
         <section
           id="workflow"
-          className="scroll-mt-24 border-t border-[#3B4888]/12 bg-[#fcfaf5] px-5 py-20 sm:px-8 sm:py-24"
+          className="flex min-h-svh scroll-mt-16 flex-col justify-center border-t border-[#3B4888]/12 bg-[#fcfaf5] px-5 py-16 sm:px-8 sm:py-20"
         >
-          <div className="mx-auto max-w-[1220px] space-y-10">
+          <div className="mx-auto w-full max-w-[1220px] space-y-10">
             <div className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr] lg:items-end">
               <h2 className="font-display text-[clamp(2.15rem,4.2vw,3.35rem)] leading-[1.06] tracking-[-0.025em] text-[#3B4888]">
                 Four Sarvam models wired into one loop.
@@ -101,7 +101,7 @@ export default function HomePage() {
         <VoiceAuditionBand />
 
         {/* Interactive scoring guardrails inside crisp graphite stage */}
-        <section id="rules" className="scroll-mt-24 bg-[#fcfaf5] px-3.5 py-20 sm:px-8 sm:py-24">
+        <section id="rules" className="flex min-h-svh scroll-mt-16 flex-col justify-center bg-[#fcfaf5] px-3.5 py-16 sm:px-8 sm:py-20">
           <div className="lp-stage mx-auto w-full max-w-[1220px] px-3 py-8 sm:px-8 sm:py-12 lg:px-10">
             <div className="mx-auto mb-7 max-w-2xl text-center">
               <h2 className="font-display text-[clamp(1.95rem,3.8vw,2.95rem)] leading-[1.08] tracking-[-0.024em] text-white">
@@ -120,9 +120,9 @@ export default function HomePage() {
         {/* Chapters launcher */}
         <section
           id="chapters"
-          className="scroll-mt-24 border-t border-[#3B4888]/12 bg-[#F8F5ED] px-5 py-20 sm:px-8 sm:py-24"
+          className="flex min-h-svh scroll-mt-16 flex-col justify-center border-t border-[#3B4888]/12 bg-[#F8F5ED] px-5 py-16 sm:px-8 sm:py-20"
         >
-          <div className="mx-auto max-w-[1220px]">
+          <div className="mx-auto w-full max-w-[1220px]">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
                 <h2 className="font-display text-[clamp(2.15rem,4.1vw,3.2rem)] leading-[1.06] tracking-[-0.025em] text-[#3B4888]">
@@ -172,8 +172,8 @@ export default function HomePage() {
         </section>
 
         {/* Quiet typographic closing CTA (zero cloned 3D artwork) */}
-        <section className="border-t border-[#3B4888]/12 bg-[#fcfaf5] px-5 py-20 text-center sm:px-8 sm:py-24">
-          <div className="mx-auto max-w-2xl">
+        <section className="flex min-h-svh flex-col justify-center border-t border-[#3B4888]/12 bg-[#fcfaf5] px-5 py-16 text-center sm:px-8 sm:py-20">
+          <div className="mx-auto w-full max-w-2xl">
             <h2 className="font-display text-[clamp(2.25rem,4.6vw,3.65rem)] leading-[1.05] tracking-[-0.028em] text-[#3B4888]">
               Close the book. Test what actually stuck.
             </h2>

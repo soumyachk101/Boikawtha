@@ -96,8 +96,8 @@ export function VoiceAuditionBand() {
   }
 
   return (
-    <section id="voices" className="scroll-mt-24 border-t border-[#3B4888]/12 bg-[#F8F5ED] px-5 py-20 sm:px-8 sm:py-24">
-      <div className="mx-auto max-w-[1220px]">
+    <section id="voices" className="flex min-h-svh scroll-mt-16 flex-col justify-center border-t border-[#3B4888]/12 bg-[#F8F5ED] px-5 py-16 sm:px-8 sm:py-20">
+      <div className="mx-auto w-full max-w-[1220px]">
         <div className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr] lg:items-end">
           <h2 className="font-display text-[clamp(2.15rem,4.2vw,3.35rem)] leading-[1.06] tracking-[-0.025em] text-[#3B4888]">
             Three reading partners, each with a real Bulbul v4 Pro voice.
